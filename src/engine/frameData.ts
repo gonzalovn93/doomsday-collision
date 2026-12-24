@@ -1,0 +1,975 @@
+import { ROSTER, ROSTER_BY_ID, type FighterSpec, type MoveSpec } from '../data/roster';
+
+export type FighterStateId =
+  | 'idle'
+  | 'walk_forward'
+  | 'walk_back'
+  | 'dash'
+  | 'backdash'
+  | 'jump'
+  | 'fall'
+  | 'light_attack'
+  | 'heavy_attack'
+  | 'launcher'
+  | 'special_1'
+  | 'special_2'
+  | 'special_3'
+  | 'super_lv3'
+  | 'block'
+  | 'hitstun'
+  | 'knockdown'
+  | 'victory';
+
+export type FramePhase = 'neutral' | 'startup' | 'active' | 'recovery';
+
+export type ProjectileVfxKind =
+  | 'beam'
+  | 'fireball'
+  | 'fire-vortex'
+  | 'batarang'
+  | 'frost-cone'
+  | 'magnetic-orb'
+  | 'void-tendril'
+  | 'construct-hammer'
+  | 'construct-turret'
+  | 'lightning-spear'
+  | 'pillar-eruption'
+  | 'nova-burst';
+
+export type ProjectileAnchorKind =
+  | 'visor-eyes'
+  | 'mouth'
+  | 'front-hand'
+  | 'both-hands'
+  | 'self-body'
+  | 'chest';
+
+export interface ProjectileEmitSpec {
+  kind: ProjectileVfxKind;
+  anchor: ProjectileAnchorKind;
+  followAnchor: boolean;
+  spawnFrame: number;
+  originX: number; // small local offset in u-units relative to live skeletal anchor
+  originY: number; // small local offset in u-units relative to live skeletal anchor
+  speedU: number; // horizontal speed in u/sec (0 = attached beam / vortex / burst)
+  widthU: number;
+  heightU: number;
+  durationFrames: number;
+  primaryHex: string;
+  secondaryHex: string;
+}
+
+/**
+ * Normalized rectangle in fighter u-space (facing +1, origin at groundX, groundY).
+ * x is left edge in u-units (+x forward), y is top edge in u-units (-y upward from floor).
+ */
+export interface NormalizedBox {
+  id: string;
+  kind: 'push' | 'hurt' | 'hit';
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface ScreenBox {
+  id: string;
+  kind: 'push' | 'hurt' | 'hit';
+  label: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface StateFrameData {
+  stateId: FighterStateId;
+  label: string;
+  shortCode: string;
+  category: 'movement' | 'attack' | 'special' | 'super' | 'defense' | 'cinematic';
+  isAttack: boolean;
+  looping: boolean;
+  startupFrames: number;
+  activeFrames: number;
+  recoveryFrames: number;
+  totalFrames: number;
+  damage: number;
+  chipDamage: number;
+  hitstunFrames: number;
+  blockstunFrames: number;
+  onBlockAdvantage: number | 'N/A';
+  knockbackU: number;
+  launchVelocityU: number;
+  causesKnockdown: boolean;
+  meterGainOnHit: number;
+  meterGainOnBlock: number;
+  meterCost: number;
+  hitstopFrames: number;
+  shakeIntensityPx: number;
+  onomatopoeia: string;
+  summary: string;
+  vfxCue: string;
+  invulnWindow?: [number, number];
+  hitboxes: NormalizedBox[];
+  projectile?: ProjectileEmitSpec;
+}
+
+export interface EvaluatedFrameBoxes {
+  frameIndex: number;
+  phase: FramePhase;
+  invulnerable: boolean;
+  pushbox: NormalizedBox;
+  hurtboxes: NormalizedBox[];
+  hitboxes: NormalizedBox[];
+}
+
+export const FIGHTER_STATE_ORDER: FighterStateId[] = [
+  'idle',
+  'walk_forward',
+  'walk_back',
+  'dash',
+  'backdash',
+  'jump',
+  'fall',
+  'light_attack',
+  'heavy_attack',
+  'launcher',
+  'special_1',
+  'special_2',
+  'special_3',
+  'super_lv3',
+  'block',
+  'hitstun',
+  'knockdown',
+  'victory',
+];
+
+export const STATE_DISPLAY_LABELS: Record<FighterStateId, string> = {
+  idle: 'Idle Stance',
+  walk_forward: 'Walk Forward',
+  walk_back: 'Walk Back',
+  dash: 'Forward Dash',
+  backdash: 'Backdash (Evade)',
+  jump: 'Jump (Ascent)',
+  fall: 'Fall (Descent)',
+  light_attack: 'Light Attack (5L)',
+  heavy_attack: 'Heavy Attack (5H)',
+  launcher: 'Launcher (2H)',
+  special_1: 'Special 1',
+  special_2: 'Special 2',
+  special_3: 'Special 3',
+  super_lv3: 'Level-3 Super',
+  block: 'Standing Block',
+  hitstun: 'Hitstun Recoil',
+  knockdown: 'Hard Knockdown',
+  victory: 'Victory Pose',
+};
+
+function clampStartupActiveRecovery(move: MoveSpec): {
+  startup: number;
+  active: number;
+  recovery: number;
+} {
+  const startup = Math.max(3, Math.min(28, move.frames.startup));
+  const active = Math.max(2, Math.min(32, move.frames.active));
+  const recovery = Math.max(6, Math.min(36, move.frames.recovery));
+  return { startup, active, recovery };
+}
+
+function resolveSpecialProjectile(
+  fighter: FighterSpec,
+  slot: 'special_1' | 'special_2' | 'special_3' | 'super_lv3',
+  move: MoveSpec,
+  startup: number,
+  active: number,
+): ProjectileEmitSpec | undefined {
+  const energyHex = fighter.palette[3].hex;
+  const accentHex = fighter.palette[2].hex;
+  const primaryHex = fighter.palette[0].hex;
+  const id = move.id;
+  const isSuper = slot === 'super_lv3';
+
+  // 1. VISOR & EYE BEAMS (Cyclops Optic Blast / Ricochet / Mega Optic Blast, Superman Heat Vision / Solar Flare, Supergirl Heat Sweep)
+  if (
+    id === 'cyclops-optic-blast' ||
+    id === 'cyclops-ricochet-beam' ||
+    id === 'cyclops-mega-optic-blast' ||
+    id === 'superman-heat-vision' ||
+    id === 'superman-solar-flare-descent' ||
+    id === 'supergirl-heat-sweep'
+  ) {
+    return {
+      kind: 'beam',
+      anchor: 'visor-eyes',
+      followAnchor: true,
+      spawnFrame: startup,
+      originX: 0.02,
+      originY: 0,
+      speedU: 0,
+      widthU: isSuper ? 2.4 : 1.95,
+      heightU: isSuper ? 0.34 : 0.12,
+      durationFrames: Math.max(active + 6, isSuper ? 26 : 14),
+      primaryHex:
+        id === 'superman-solar-flare-descent'
+          ? '#FFB800'
+          : fighter.id === 'superman'
+            ? '#FF3B30'
+            : fighter.id === 'cyclops'
+              ? '#FF1E42'
+              : '#FF3859',
+      secondaryHex: '#FFFFFF',
+    };
+  }
+
+  // 2. GAUNTLET, POWER-RING & DUAL-HAND FULLSCREEN BEAMS
+  // (Doom Plasma Beam, Doombot Assist, Doom Lv.3 Doomsday Rift, Green Lantern Lv.3 Emerald Artillery, Magneto Lv.3, Supergirl Lv.3)
+  if (
+    id === 'doom-plasma-beam' ||
+    id === 'doom-doombot-assist' ||
+    id === 'doom-doomsday-rift' ||
+    id === 'gl-emerald-artillery' ||
+    id === 'magneto-magnetic-tempest' ||
+    id === 'supergirl-red-sun-breaker'
+  ) {
+    const useBothHands =
+      id === 'doom-doomsday-rift' ||
+      id === 'magneto-magnetic-tempest' ||
+      id === 'supergirl-red-sun-breaker';
+    return {
+      kind: 'beam',
+      anchor: useBothHands ? 'both-hands' : 'front-hand',
+      followAnchor: true,
+      spawnFrame: startup,
+      originX: 0.03,
+      originY: 0,
+      speedU: 0,
+      widthU: isSuper ? 2.42 : 1.95,
+      heightU: isSuper ? 0.38 : 0.15,
+      durationFrames: Math.max(active + 6, isSuper ? 26 : 14),
+      primaryHex: energyHex,
+      secondaryHex: id === 'doom-doomsday-rift' ? '#E8FFF2' : '#FFFFFF',
+    };
+  }
+
+  // 3. HUMAN TORCH FIREBALL, BODY-HUGGING FIRE TORNADO & SUPERNOVA
+  if (id === 'torch-fireball-barrage') {
+    return {
+      kind: 'fireball',
+      anchor: 'front-hand',
+      followAnchor: false,
+      spawnFrame: startup,
+      originX: 0.04,
+      originY: 0,
+      speedU: 3.1,
+      widthU: 0.28,
+      heightU: 0.22,
+      durationFrames: 34,
+      primaryHex: '#FF6B1A',
+      secondaryHex: '#FFF3B0',
+    };
+  }
+
+  if (id === 'torch-fire-tornado') {
+    return {
+      kind: 'fire-vortex',
+      anchor: 'self-body',
+      followAnchor: true,
+      spawnFrame: startup,
+      originX: 0,
+      originY: 0,
+      speedU: 0,
+      widthU: 0.42,
+      heightU: 0.88,
+      durationFrames: Math.max(active + 4, 18),
+      primaryHex: '#FF5417',
+      secondaryHex: '#FFF4B8',
+    };
+  }
+
+  if (id === 'torch-supernova') {
+    return {
+      kind: 'nova-burst',
+      anchor: 'self-body',
+      followAnchor: true,
+      spawnFrame: startup,
+      originX: 0,
+      originY: -0.04,
+      speedU: 0,
+      widthU: 1.9,
+      heightU: 1.15,
+      durationFrames: 26,
+      primaryHex: '#FF6B1A',
+      secondaryHex: '#FFF8CC',
+    };
+  }
+
+  // 4. MAGNETO HAND-SPAWNED EM DISRUPTOR & HYPER GRAV ORBS
+  if (id === 'magneto-em-disruptor' || id === 'magneto-hyper-grav') {
+    const isGrav = id === 'magneto-hyper-grav';
+    return {
+      kind: 'magnetic-orb',
+      anchor: 'front-hand',
+      followAnchor: false,
+      spawnFrame: startup,
+      originX: 0.03,
+      originY: 0,
+      speedU: isGrav ? 2.5 : 3.6,
+      widthU: isGrav ? 0.34 : 0.3,
+      heightU: isGrav ? 0.34 : 0.22,
+      durationFrames: 34,
+      primaryHex: isGrav ? '#9A59D9' : '#E040FB',
+      secondaryHex: '#F0F6FF',
+    };
+  }
+
+  // 5. SENTRY CHEST-ERUPTING VOID TENDRIL & LV.3 UNLEASH THE VOID
+  if (id === 'sentry-void-tendril' || id === 'sentry-unleash-the-void') {
+    return {
+      kind: 'void-tendril',
+      anchor: 'chest',
+      followAnchor: true,
+      spawnFrame: startup,
+      originX: 0.04,
+      originY: 0,
+      speedU: 0,
+      widthU: isSuper ? 2.3 : 1.18,
+      heightU: isSuper ? 0.42 : 0.24,
+      durationFrames: isSuper ? 24 : 18,
+      primaryHex: '#9D3BFF',
+      secondaryHex: '#0A0614',
+    };
+  }
+
+  // 6. SUPERMAN MOUTH-ANCHORED FROST BREATH
+  if (id === 'superman-frost-breath') {
+    return {
+      kind: 'frost-cone',
+      anchor: 'mouth',
+      followAnchor: true,
+      spawnFrame: startup,
+      originX: 0.02,
+      originY: 0,
+      speedU: 0,
+      widthU: 0.88,
+      heightU: 0.32,
+      durationFrames: 18,
+      primaryHex: '#7CEEFF',
+      secondaryHex: '#FFFFFF',
+    };
+  }
+
+  // 7. BATMAN HAND-LAUNCHED BATARANGS, BATCLAW & LV.3 PROTOCOL
+  if (
+    id === 'batman-batarang-volley' ||
+    id === 'batman-batclaw-snare' ||
+    id === 'batman-dark-knight-protocol'
+  ) {
+    return {
+      kind: 'batarang',
+      anchor: 'front-hand',
+      followAnchor: false,
+      spawnFrame: startup,
+      originX: 0.03,
+      originY: 0,
+      speedU: isSuper ? 4.4 : 3.3,
+      widthU: isSuper ? 0.46 : 0.26,
+      heightU: isSuper ? 0.28 : 0.15,
+      durationFrames: 34,
+      primaryHex: accentHex,
+      secondaryHex: energyHex,
+    };
+  }
+
+  // 8. GREEN LANTERN RING-TETHERED EMERALD HAMMER & RING TURRET
+  if (id === 'gl-emerald-hammer') {
+    return {
+      kind: 'construct-hammer',
+      anchor: 'front-hand',
+      followAnchor: true,
+      spawnFrame: startup,
+      originX: 0.26,
+      originY: -0.02,
+      speedU: 0,
+      widthU: 0.62,
+      heightU: 0.54,
+      durationFrames: 16,
+      primaryHex: '#24FF99',
+      secondaryHex: '#DCFFF0',
+    };
+  }
+  if (id === 'gl-ring-turret') {
+    return {
+      kind: 'construct-turret',
+      anchor: 'front-hand',
+      followAnchor: false,
+      spawnFrame: startup,
+      originX: 0.03,
+      originY: 0,
+      speedU: 3.4,
+      widthU: 0.32,
+      heightU: 0.16,
+      durationFrames: 34,
+      primaryHex: '#24FF99',
+      secondaryHex: '#FFFFFF',
+    };
+  }
+
+  // 9. THE FLASH HAND-SPAWNED LIGHTNING THROW & LV.3 INFINITE MASS PUNCH
+  if (
+    id === 'flash-lightning-throw' ||
+    id === 'flash-infinite-mass-punch'
+  ) {
+    return {
+      kind: 'lightning-spear',
+      anchor: 'front-hand',
+      followAnchor: false,
+      spawnFrame: startup,
+      originX: 0.04,
+      originY: 0,
+      speedU: isSuper ? 4.8 : 3.8,
+      widthU: isSuper ? 0.62 : 0.4,
+      heightU: isSuper ? 0.28 : 0.16,
+      durationFrames: 30,
+      primaryHex: '#FFD014',
+      secondaryHex: primaryHex,
+    };
+  }
+
+  return undefined;
+}
+
+function defaultOnomatopoeiaForFighter(
+  fighter: FighterSpec,
+  slot: FighterStateId,
+): string {
+  if (slot === 'super_lv3') {
+    if (fighter.id === 'doom') return 'DOOM!!';
+    if (fighter.id === 'flash') return 'FLASH!!';
+    if (fighter.id === 'torch') return 'NOVA!!';
+    return 'KRAKOOM!!';
+  }
+  if (fighter.id === 'doom') return slot === 'light_attack' ? 'CLANK!' : 'DOOM!';
+  if (fighter.id === 'cyclops' || fighter.id === 'flash') return 'ZAP!';
+  if (fighter.id === 'torch') return 'BURN!';
+  if (fighter.id === 'batman' || fighter.id === 'magneto') return 'SHING!';
+  if (fighter.id === 'green-lantern' || fighter.id === 'superman') return 'THOOM!';
+  return 'KRAAK!';
+}
+
+function buildMoveStateData(
+  fighter: FighterSpec,
+  stateId:
+    | 'light_attack'
+    | 'heavy_attack'
+    | 'launcher'
+    | 'special_1'
+    | 'special_2'
+    | 'special_3'
+    | 'super_lv3',
+  move: MoveSpec,
+): StateFrameData {
+  const { startup, active, recovery } = clampStartupActiveRecovery(move);
+  const totalFrames = startup + active + recovery;
+
+  const isLight = stateId === 'light_attack';
+  const isHeavy = stateId === 'heavy_attack';
+  const isLauncher = stateId === 'launcher';
+  const isSuper = stateId === 'super_lv3';
+  const isSpecial =
+    stateId === 'special_1' ||
+    stateId === 'special_2' ||
+    stateId === 'special_3';
+
+  const projectile =
+    isSpecial || isSuper
+      ? resolveSpecialProjectile(
+          fighter,
+          stateId as 'special_1' | 'special_2' | 'special_3' | 'super_lv3',
+          move,
+          startup,
+          active,
+        )
+      : undefined;
+
+  const blockstunFrames = isLight
+    ? 11
+    : isHeavy
+      ? 16
+      : isLauncher
+        ? 14
+        : isSuper
+          ? 24
+          : 17;
+  const hitstunFrames = blockstunFrames + (isLauncher ? 12 : isSuper ? 16 : 5);
+
+  const hitboxes: NormalizedBox[] = [];
+  if (isLight) {
+    hitboxes.push({
+      id: `${move.id}-hit-1`,
+      kind: 'hit',
+      label: '5L HIT',
+      x: 0.14,
+      y: -0.7,
+      w: 0.34,
+      h: 0.18,
+    });
+  } else if (isHeavy) {
+    hitboxes.push({
+      id: `${move.id}-hit-1`,
+      kind: 'hit',
+      label: '5H HIT',
+      x: 0.16,
+      y: -0.74,
+      w: 0.46,
+      h: 0.28,
+    });
+  } else if (isLauncher) {
+    hitboxes.push({
+      id: `${move.id}-hit-up`,
+      kind: 'hit',
+      label: '2H LAUNCH',
+      x: 0.12,
+      y: -1.04,
+      w: 0.38,
+      h: 0.56,
+    });
+  } else if (isSuper) {
+    const isFullBeam =
+      projectile?.kind === 'beam' || projectile?.kind === 'void-tendril';
+    hitboxes.push({
+      id: `${move.id}-super-core`,
+      kind: 'hit',
+      label: 'LV.3 HYPER HIT',
+      x: 0.14,
+      y: -0.96,
+      w: isFullBeam ? 2.2 : 1.05,
+      h: 0.78,
+    });
+  } else {
+    const isDive =
+      move.id.includes('dive') ||
+      move.id.includes('slam') ||
+      move.id.includes('blitz');
+    const isUpper =
+      move.id.includes('upper') ||
+      move.id.includes('vortex') ||
+      move.id.includes('tornado');
+    const isBeam = projectile?.kind === 'beam';
+    hitboxes.push({
+      id: `${move.id}-spec-hit`,
+      kind: 'hit',
+      label: `${move.input} HIT`,
+      x: isDive ? 0.1 : 0.16,
+      y: isUpper ? -1.02 : isDive ? -0.52 : -0.76,
+      w: isBeam ? 1.85 : 0.56,
+      h: isUpper ? 0.64 : 0.34,
+    });
+  }
+
+  return {
+    stateId,
+    label: `${STATE_DISPLAY_LABELS[stateId]} — ${move.name}`,
+    shortCode: move.input,
+    category: isSuper ? 'super' : isSpecial ? 'special' : 'attack',
+    isAttack: true,
+    looping: false,
+    startupFrames: startup,
+    activeFrames: active,
+    recoveryFrames: recovery,
+    totalFrames,
+    damage: move.frames.damage,
+    chipDamage: isSpecial || isSuper ? Math.round(move.frames.damage * 0.12) : 0,
+    hitstunFrames,
+    blockstunFrames,
+    onBlockAdvantage: move.frames.onBlock,
+    knockbackU: isLight
+      ? 0.16
+      : isHeavy
+        ? 0.36
+        : isLauncher
+          ? 0.14
+          : isSuper
+            ? 0.72
+            : 0.42,
+    launchVelocityU: isLauncher
+      ? 0.92
+      : isSuper
+        ? 0.78
+        : move.id.includes('upper') || move.id.includes('tornado')
+          ? 0.75
+          : 0,
+    causesKnockdown:
+      isSuper ||
+      (isSpecial &&
+        (move.id.includes('slam') ||
+          move.id.includes('dive') ||
+          move.id.includes('tackle') ||
+          move.id.includes('hammer'))),
+    meterGainOnHit: isSuper ? 0 : isSpecial ? 42 : isHeavy || isLauncher ? 28 : 16,
+    meterGainOnBlock: isSuper ? 0 : isSpecial ? 18 : 10,
+    meterCost: isSuper ? 300 : 0,
+    hitstopFrames: isLight
+      ? 5
+      : isHeavy
+        ? 10
+        : isLauncher
+          ? 13
+          : isSuper
+            ? 18
+            : 11,
+    shakeIntensityPx: isLight
+      ? 3
+      : isHeavy
+        ? 8
+        : isLauncher
+          ? 10
+          : isSuper
+            ? 18
+            : 9,
+    onomatopoeia: defaultOnomatopoeiaForFighter(fighter, stateId),
+    summary: move.summary,
+    vfxCue: move.vfxCue,
+    invulnWindow: isSuper
+      ? [0, Math.max(1, startup - 1)]
+      : isLauncher
+        ? [3, Math.min(totalFrames - 1, startup + 1)]
+        : undefined,
+    hitboxes,
+    projectile,
+  };
+}
+
+function buildFighterStateTable(
+  fighter: FighterSpec,
+): Record<FighterStateId, StateFrameData> {
+  const m = fighter.moveset;
+
+  const nonAttackBase = (
+    stateId: FighterStateId,
+    shortCode: string,
+    category: StateFrameData['category'],
+    totalFrames: number,
+    looping: boolean,
+    summary: string,
+    invulnWindow?: [number, number],
+  ): StateFrameData => ({
+    stateId,
+    label: STATE_DISPLAY_LABELS[stateId],
+    shortCode,
+    category,
+    isAttack: false,
+    looping,
+    startupFrames: 0,
+    activeFrames: 0,
+    recoveryFrames: totalFrames,
+    totalFrames,
+    damage: 0,
+    chipDamage: 0,
+    hitstunFrames: 0,
+    blockstunFrames: 0,
+    onBlockAdvantage: 'N/A',
+    knockbackU: 0,
+    launchVelocityU: 0,
+    causesKnockdown: false,
+    meterGainOnHit: 0,
+    meterGainOnBlock: 0,
+    meterCost: 0,
+    hitstopFrames: 0,
+    shakeIntensityPx: 0,
+    onomatopoeia: '',
+    summary,
+    vfxCue: 'Procedural rig articulation & secondary cape/aura physics.',
+    invulnWindow,
+    hitboxes: [],
+  });
+
+  return {
+    idle: nonAttackBase(
+      'idle',
+      '5N',
+      'movement',
+      60,
+      true,
+      `Signature breathing combat stance for ${fighter.name}.`,
+    ),
+    walk_forward: nonAttackBase(
+      'walk_forward',
+      '6',
+      'movement',
+      36,
+      true,
+      'Advancing 60 FPS gait cycle with forward weight transfer and trailing cape drag.',
+    ),
+    walk_back: nonAttackBase(
+      'walk_back',
+      '4',
+      'movement',
+      40,
+      true,
+      'Measured defensive retreat keeping lead guard raised toward opponent.',
+    ),
+    dash: nonAttackBase(
+      'dash',
+      '66',
+      'movement',
+      20,
+      false,
+      'Explosive low-profile burst dash with horizontal cape stream and dust kick.',
+    ),
+    backdash: nonAttackBase(
+      'backdash',
+      '44',
+      'movement',
+      22,
+      false,
+      'Airborne evasive back-hop with Frames 1–6 strike invulnerability.',
+      [0, 5],
+    ),
+    jump: nonAttackBase(
+      'jump',
+      '8',
+      'movement',
+      28,
+      false,
+      '3-frame pre-jump knee coil into high-arcing heroic ascent.',
+    ),
+    fall: nonAttackBase(
+      'fall',
+      '2 (AIR)',
+      'movement',
+      28,
+      true,
+      'Controlled aerial descent with billowing upward cape drag and landing prep.',
+    ),
+    light_attack: buildMoveStateData(fighter, 'light_attack', m.normals[0]),
+    heavy_attack: buildMoveStateData(fighter, 'heavy_attack', m.normals[2]),
+    launcher: buildMoveStateData(fighter, 'launcher', m.normals[3]),
+    special_1: buildMoveStateData(fighter, 'special_1', m.specials[0]),
+    special_2: buildMoveStateData(fighter, 'special_2', m.specials[1]),
+    special_3: buildMoveStateData(fighter, 'special_3', m.specials[2]),
+    super_lv3: buildMoveStateData(fighter, 'super_lv3', m.superMove),
+    block: nonAttackBase(
+      'block',
+      '4 (GUARD)',
+      'defense',
+      20,
+      true,
+      'Cross-arm armored guard stance absorbing blockstun & recoverable chip damage.',
+    ),
+    hitstun: nonAttackBase(
+      'hitstun',
+      'REEL',
+      'defense',
+      22,
+      false,
+      'Sharp torso snap-back recoil and widened hurtbox during combo hitstun.',
+    ),
+    knockdown: nonAttackBase(
+      'knockdown',
+      'KD',
+      'defense',
+      44,
+      false,
+      'Horizontal impact slam onto mat with wakeup invulnerability on rise.',
+      [10, 34],
+    ),
+    victory: nonAttackBase(
+      'victory',
+      'WIN',
+      'cinematic',
+      72,
+      true,
+      `Triumphant match-winning pose: "${fighter.quote}"`,
+    ),
+  };
+}
+
+export const FRAME_DATA_REGISTRY: Record<
+  string,
+  Record<FighterStateId, StateFrameData>
+> = Object.fromEntries(
+  ROSTER.map((fighter) => [fighter.id, buildFighterStateTable(fighter)]),
+);
+
+export function getFighterStateFrameData(
+  fighterId: string,
+  stateId: FighterStateId,
+): StateFrameData {
+  const table =
+    FRAME_DATA_REGISTRY[fighterId] ?? FRAME_DATA_REGISTRY[ROSTER[0]!.id]!;
+  return table[stateId];
+}
+
+export function evaluateFrameBoxes(
+  fighterId: string,
+  stateId: FighterStateId,
+  rawFrameIndex: number,
+  airborneHeightU = 0,
+): EvaluatedFrameBoxes {
+  const fighter = ROSTER_BY_ID[fighterId] ?? ROSTER[0]!;
+  const data = getFighterStateFrameData(fighter.id, stateId);
+  const frameIndex =
+    data.totalFrames > 0
+      ? ((Math.floor(rawFrameIndex) % data.totalFrames) + data.totalFrames) %
+        data.totalFrames
+      : 0;
+
+  let phase: FramePhase = 'neutral';
+  if (data.isAttack) {
+    if (frameIndex < data.startupFrames) {
+      phase = 'startup';
+    } else if (frameIndex < data.startupFrames + data.activeFrames) {
+      phase = 'active';
+    } else {
+      phase = 'recovery';
+    }
+  }
+
+  const invulnerable = Boolean(
+    data.invulnWindow &&
+      frameIndex >= data.invulnWindow[0] &&
+      frameIndex <= data.invulnWindow[1],
+  );
+
+  const widthScale = fighter.anatomy.shoulderWidth;
+  const yLift = -Math.max(0, airborneHeightU);
+
+  const isDown =
+    stateId === 'knockdown' && frameIndex >= 8 && frameIndex <= 32;
+
+  const pushbox: NormalizedBox = isDown
+    ? {
+        id: 'push-kd',
+        kind: 'push',
+        label: 'PUSH',
+        x: -0.26,
+        y: -0.26 + yLift,
+        w: 0.52,
+        h: 0.26,
+      }
+    : {
+        id: 'push-body',
+        kind: 'push',
+        label: 'PUSH',
+        x: -0.13 * widthScale,
+        y: -0.78 + yLift,
+        w: 0.26 * widthScale,
+        h: 0.78,
+      };
+
+  const hurtboxes: NormalizedBox[] = [];
+  if (!invulnerable) {
+    if (isDown) {
+      hurtboxes.push({
+        id: 'hurt-prone',
+        kind: 'hurt',
+        label: 'HURT (PRONE)',
+        x: -0.34,
+        y: -0.24 + yLift,
+        w: 0.68,
+        h: 0.22,
+      });
+    } else {
+      hurtboxes.push({
+        id: 'hurt-head',
+        kind: 'hurt',
+        label: 'HEAD',
+        x: -0.075,
+        y: -0.94 + yLift,
+        w: 0.16,
+        h: 0.17,
+      });
+      hurtboxes.push({
+        id: 'hurt-torso',
+        kind: 'hurt',
+        label: 'TORSO',
+        x: -0.15 * widthScale,
+        y: -0.77 + yLift,
+        w: 0.31 * widthScale,
+        h: 0.37,
+      });
+      hurtboxes.push({
+        id: 'hurt-legs',
+        kind: 'hurt',
+        label: 'LEGS',
+        x: -0.16,
+        y: -0.4 + yLift,
+        w: 0.33,
+        h: 0.4,
+      });
+
+      if (
+        data.isAttack &&
+        (phase === 'active' ||
+          (phase === 'recovery' &&
+            frameIndex < data.startupFrames + data.activeFrames + 5))
+      ) {
+        const primaryHit = data.hitboxes[0];
+        if (primaryHit && !data.projectile) {
+          hurtboxes.push({
+            id: 'hurt-limb',
+            kind: 'hurt',
+            label: 'LIMB',
+            x: primaryHit.x * 0.85,
+            y: primaryHit.y + primaryHit.h * 0.18 + yLift,
+            w: Math.min(0.42, primaryHit.w * 0.78),
+            h: Math.max(0.14, primaryHit.h * 0.62),
+          });
+        }
+      }
+    }
+  }
+
+  const hitboxes: NormalizedBox[] =
+    phase === 'active'
+      ? data.hitboxes.map((hb) => ({
+          ...hb,
+          y: hb.y + yLift,
+        }))
+      : [];
+
+  return {
+    frameIndex,
+    phase,
+    invulnerable,
+    pushbox,
+    hurtboxes,
+    hitboxes,
+  };
+}
+
+export function projectNormalizedBox(
+  box: NormalizedBox,
+  groundX: number,
+  groundY: number,
+  unitPx: number,
+  facing: 1 | -1,
+): ScreenBox {
+  const width = box.w * unitPx;
+  const height = box.h * unitPx;
+  const screenX =
+    facing === 1
+      ? groundX + box.x * unitPx
+      : groundX - (box.x + box.w) * unitPx;
+  const screenY = groundY + box.y * unitPx;
+
+  return {
+    id: box.id,
+    kind: box.kind,
+    label: box.label,
+    x: screenX,
+    y: screenY,
+    width,
+    height,
+  };
+}
+
+export function screenBoxesOverlap(a: ScreenBox, b: ScreenBox): boolean {
+  return (
+    a.x < b.x + b.width &&
+    a.x + a.width > b.x &&
+    a.y < b.y + b.height &&
+    a.y + a.height > b.y
+  );
+}
