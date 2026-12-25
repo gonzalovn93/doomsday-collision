@@ -743,10 +743,11 @@ function drawRealisticBoot(
   trimColor: string,
   isArmored: boolean,
   inkOuter: number,
+  footVariant: 'standard' | 'bare-gamma' | 'two-toe-tabi' = 'standard',
 ): number {
   // Classical 8-head Loomis foot proportions (heel-to-toe ~0.123u, ankle-to-sole ~0.040u),
-  // scaled subtly by limbThickness so Supergirl has sleek boots and Doom has proportional sabatons.
-  const footScale = 0.85 + 0.15 * limbThickness;
+  // capped cleanly so even 1.26x titans stay strictly <= 0.152u maxBootSpanU.
+  const footScale = Math.min(1.025, 0.85 + 0.15 * limbThickness);
   const footLen = u * (isFront ? 0.092 : 0.085) * footScale;
   const heelBack = u * 0.031 * footScale;
   const cuffTop = -u * 0.019 * footScale;
@@ -826,27 +827,58 @@ function drawRealisticBoot(
   ctx.closePath();
   ctx.fill();
 
-  // Boot ankle cuff / armored sabaton trim
-  ctx.fillStyle = trimColor;
-  ctx.strokeStyle = INK_BLACK;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  if (isArmored) {
-    ctx.moveTo(-heelBack * 0.9, cuffTop - u * 0.006);
-    ctx.lineTo(u * 0.032 * footScale, cuffTop + u * 0.002);
-    ctx.lineTo(u * 0.02 * footScale, cuffTop + u * 0.015);
-    ctx.lineTo(-heelBack * 0.85, cuffTop + u * 0.008);
+  // Boot ankle cuff / armored sabaton trim / bare gamma toes / two-toed acrobat split
+  if (footVariant === 'bare-gamma') {
+    // Sculpted bare gamma toes & torn purple trouser shreds at ankle
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = Math.max(1.2, inkOuter * 0.36);
+    ctx.beginPath();
+    for (const tf of [0.68, 0.8, 0.9]) {
+      ctx.moveTo(footLen * tf, soleDepth - u * 0.014 + toeDrop * 0.7);
+      ctx.lineTo(footLen * (tf + 0.04), soleDepth + toeDrop * 0.9);
+    }
+    ctx.stroke();
+  } else if (footVariant === 'two-toe-tabi') {
+    // Nightcrawler crimson V-cuff & split two-toe swashbuckler seam
+    ctx.fillStyle = trimColor;
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-heelBack * 0.9, cuffTop - u * 0.005);
+    ctx.lineTo(u * 0.012 * footScale, cuffTop + u * 0.012);
+    ctx.lineTo(u * 0.034 * footScale, cuffTop - u * 0.004);
+    ctx.lineTo(u * 0.022 * footScale, cuffTop + u * 0.018);
+    ctx.lineTo(-heelBack * 0.86, cuffTop + u * 0.008);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(footLen * 0.72, soleDepth - u * 0.015 + toeDrop * 0.6);
+    ctx.lineTo(footLen * 0.95, soleDepth - u * 0.004 + toeDrop);
+    ctx.stroke();
   } else {
-    ctx.rect(
-      -heelBack * 0.88,
-      cuffTop - u * 0.004,
-      u * 0.058 * footScale,
-      u * 0.011 * footScale,
-    );
+    ctx.fillStyle = trimColor;
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    if (isArmored) {
+      ctx.moveTo(-heelBack * 0.9, cuffTop - u * 0.006);
+      ctx.lineTo(u * 0.032 * footScale, cuffTop + u * 0.002);
+      ctx.lineTo(u * 0.02 * footScale, cuffTop + u * 0.015);
+      ctx.lineTo(-heelBack * 0.85, cuffTop + u * 0.008);
+    } else {
+      ctx.rect(
+        -heelBack * 0.88,
+        cuffTop - u * 0.004,
+        u * 0.058 * footScale,
+        u * 0.011 * footScale,
+      );
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
   }
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
 
   traceBoot();
   ctx.strokeStyle = INK_BLACK;
@@ -873,6 +905,7 @@ function drawArticulatedHand(
   inkOuter: number,
   isFlameHand = false,
   armScale = 1,
+  isThreeFinger = false,
 ): void {
   ctx.save();
   ctx.translate(wrist.x, wrist.y);
@@ -904,6 +937,7 @@ function drawArticulatedHand(
     ctx.fill();
     ctx.stroke();
 
+    // Opposable thumb
     ctx.beginPath();
     ctx.moveTo(r * 0.72, r * 0.25);
     ctx.quadraticCurveTo(r * 1.38, r * 0.52, r * 1.48, r * 1.05);
@@ -912,34 +946,63 @@ function drawArticulatedHand(
     ctx.fill();
     ctx.stroke();
 
-    const fingerOffsets = [-0.62, -0.2, 0.22, 0.62];
-    const fingerLengths = [1.45, 1.72, 1.66, 1.35];
-    for (let f = 0; f < 4; f += 1) {
-      const fx = fingerOffsets[f]! * r;
-      const fl = fingerLengths[f]! * r;
-      const hook = (f - 1.5) * 0.22 * spread * r;
-      ctx.beginPath();
-      ctx.moveTo(fx - r * 0.19, r * 0.85);
-      ctx.quadraticCurveTo(
-        fx + hook * 0.6 - r * 0.15,
-        r * 0.85 + fl * 0.55,
-        fx + hook,
-        r * 0.85 + fl,
-      );
-      ctx.quadraticCurveTo(
-        fx + hook * 0.6 + r * 0.17,
-        r * 0.85 + fl * 0.55,
-        fx + r * 0.19,
-        r * 0.85,
-      );
-      ctx.closePath();
-      ctx.fillStyle = isFlameHand
-        ? '#FFF7CC'
-        : f >= 2
-          ? highlightColor
-          : baseColor;
-      ctx.fill();
-      ctx.stroke();
+    if (isThreeFinger) {
+      // Nightcrawler's iconic 3-digit mutant hand: 2 elongated acrobat fingers + thumb!
+      const ncOffsets = [-0.42, 0.34];
+      const ncLengths = [1.82, 1.88];
+      for (let f = 0; f < 2; f += 1) {
+        const fx = ncOffsets[f]! * r;
+        const fl = ncLengths[f]! * r;
+        const hook = (f - 0.5) * 0.48 * spread * r;
+        ctx.beginPath();
+        ctx.moveTo(fx - r * 0.3, r * 0.84);
+        ctx.quadraticCurveTo(
+          fx + hook * 0.6 - r * 0.2,
+          r * 0.84 + fl * 0.55,
+          fx + hook,
+          r * 0.84 + fl,
+        );
+        ctx.quadraticCurveTo(
+          fx + hook * 0.6 + r * 0.22,
+          r * 0.84 + fl * 0.55,
+          fx + r * 0.3,
+          r * 0.84,
+        );
+        ctx.closePath();
+        ctx.fillStyle = f === 1 ? highlightColor : baseColor;
+        ctx.fill();
+        ctx.stroke();
+      }
+    } else {
+      const fingerOffsets = [-0.62, -0.2, 0.22, 0.62];
+      const fingerLengths = [1.45, 1.72, 1.66, 1.35];
+      for (let f = 0; f < 4; f += 1) {
+        const fx = fingerOffsets[f]! * r;
+        const fl = fingerLengths[f]! * r;
+        const hook = (f - 1.5) * 0.22 * spread * r;
+        ctx.beginPath();
+        ctx.moveTo(fx - r * 0.19, r * 0.85);
+        ctx.quadraticCurveTo(
+          fx + hook * 0.6 - r * 0.15,
+          r * 0.85 + fl * 0.55,
+          fx + hook,
+          r * 0.85 + fl,
+        );
+        ctx.quadraticCurveTo(
+          fx + hook * 0.6 + r * 0.17,
+          r * 0.85 + fl * 0.55,
+          fx + r * 0.19,
+          r * 0.85,
+        );
+        ctx.closePath();
+        ctx.fillStyle = isFlameHand
+          ? '#FFF7CC'
+          : f >= 2
+            ? highlightColor
+            : baseColor;
+        ctx.fill();
+        ctx.stroke();
+      }
     }
   } else if (style === 'visor-tap') {
     ctx.fillStyle = baseColor;
@@ -1012,6 +1075,242 @@ function drawArticulatedHand(
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+    } else if (style === 'adamantium-claws') {
+      // Wolverine Forearm-Locked Triple Curved Adamantium Claws + Black Dorsal Housings (0.00px knuckle lock!)
+      const clawLen = u * 0.185;
+      for (const idx of [-1, 0, 1]) {
+        const kx = idx * r * 0.56;
+        const spreadX = idx * r * 0.24;
+        // Black & chrome Weapon-X dorsal claw housing port on back of gauntlet
+        ctx.fillStyle = '#0D1018';
+        ctx.strokeStyle = '#DCE6F2';
+        ctx.lineWidth = 1.3;
+        ctx.fillRect(kx - r * 0.16, r * 0.78, r * 0.32, r * 0.38);
+        ctx.strokeRect(kx - r * 0.16, r * 0.78, r * 0.32, r * 0.38);
+
+        // slightly curved, razor-beveled gleaming Adamantium blade!
+        const bladeGrad = ctx.createLinearGradient(
+          kx - r * 0.2,
+          r * 1.1,
+          kx + r * 0.24,
+          r * 1.1 + clawLen,
+        );
+        bladeGrad.addColorStop(0, '#7C90AB');
+        bladeGrad.addColorStop(0.45, '#FFFFFF');
+        bladeGrad.addColorStop(0.75, '#E3EEFA');
+        bladeGrad.addColorStop(1, '#9CB0C9');
+
+        ctx.fillStyle = bladeGrad;
+        ctx.strokeStyle = INK_BLACK;
+        ctx.lineWidth = Math.max(1.5, inkOuter * 0.42);
+        ctx.beginPath();
+        ctx.moveTo(kx - r * 0.17, r * 1.12);
+        ctx.quadraticCurveTo(
+          kx + spreadX * 0.45 - r * 0.12,
+          r * 1.15 + clawLen * 0.56,
+          kx + spreadX,
+          r * 1.18 + clawLen,
+        );
+        ctx.quadraticCurveTo(
+          kx + spreadX * 0.45 + r * 0.18,
+          r * 1.15 + clawLen * 0.54,
+          kx + r * 0.17,
+          r * 1.12,
+        );
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    } else if (style === 'web-thwip') {
+      // Spider-Man iconic Thwip finger splay + silver palm spinneret + taut white web strand!
+      ctx.fillStyle = '#E8F2FF';
+      ctx.strokeStyle = INK_BLACK;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(0, r * 0.85, r * 0.26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Extended index & pinky thwip fingers
+      ctx.fillStyle = baseColor;
+      ctx.lineWidth = Math.max(1.3, inkOuter * 0.42);
+      for (const fx of [-r * 0.62, r * 0.62]) {
+        ctx.beginPath();
+        ctx.roundRect(fx - r * 0.16, r * 1.05, r * 0.32, r * 1.15, r * 0.14);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Taut white tensile web strand shooting forward from wrist spinneret
+      ctx.strokeStyle = INK_BLACK;
+      ctx.lineWidth = 3.8;
+      ctx.beginPath();
+      ctx.moveTo(0, r * 0.9);
+      ctx.lineTo(0, r * 1.1 + u * 0.15);
+      ctx.stroke();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.9;
+      ctx.stroke();
+    } else if (style === 'sabre-grip') {
+      // Nightcrawler Swashbuckler Cutlass Sabre (swept golden basket hilt + curved steel blade)
+      const bladeLen = u * 0.33;
+      ctx.fillStyle = '#FFD43B';
+      ctx.strokeStyle = INK_BLACK;
+      ctx.lineWidth = Math.max(1.6, inkOuter * 0.48);
+      // Basket guard
+      ctx.beginPath();
+      ctx.arc(r * 0.15, r * 0.78, r * 1.18, -Math.PI * 0.15, Math.PI * 0.75);
+      ctx.stroke();
+
+      // Curved swashbuckler sabre blade extending perpendicular/forward out of grip
+      const sGrad = ctx.createLinearGradient(0, r * 1.1, bladeLen, r * 1.8);
+      sGrad.addColorStop(0, '#9FB0C7');
+      sGrad.addColorStop(0.5, '#FFFFFF');
+      sGrad.addColorStop(1, '#CFDDF0');
+      ctx.fillStyle = sGrad;
+      ctx.lineWidth = Math.max(1.8, inkOuter * 0.54);
+      ctx.beginPath();
+      ctx.moveTo(r * 0.9, r * 0.62);
+      ctx.quadraticCurveTo(
+        bladeLen * 0.56,
+        r * 0.42,
+        bladeLen,
+        r * 1.25,
+      );
+      ctx.quadraticCurveTo(
+        bladeLen * 0.54,
+        r * 1.18,
+        r * 0.84,
+        r * 1.2,
+      );
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (style === 'trident-grip') {
+      // Aquaman Five-Pronged Royal Trident of Atlan with Ornate Atlantean Guard Volutes!
+      const shaftFore = u * 0.42;
+      const shaftBack = u * 0.28;
+      ctx.strokeStyle = INK_BLACK;
+      ctx.lineWidth = Math.max(5.2, inkOuter * 1.25);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-shaftBack, r * 0.82);
+      ctx.lineTo(shaftFore, r * 0.82);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#FFD43B';
+      ctx.lineWidth = Math.max(2.8, inkOuter * 0.68);
+      ctx.stroke();
+
+      // Butt-spike pommel at -shaftBack
+      const crossbarY = r * 0.82;
+      ctx.fillStyle = '#FFD43B';
+      ctx.strokeStyle = INK_BLACK;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-shaftBack, crossbarY - u * 0.018);
+      ctx.lineTo(-shaftBack - u * 0.045, crossbarY);
+      ctx.lineTo(-shaftBack, crossbarY + u * 0.018);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Five-pronged royal trident crown + Atlantean curved guard wings + barbed prong tips
+      const prongSpread = u * 0.105;
+      const prongLen = u * 0.148;
+      ctx.strokeStyle = INK_BLACK;
+      ctx.lineWidth = Math.max(4.4, inkOuter * 1.05);
+      ctx.beginPath();
+      ctx.moveTo(shaftFore - u * 0.025, crossbarY - prongSpread * 0.65);
+      ctx.quadraticCurveTo(shaftFore + u * 0.01, crossbarY, shaftFore - u * 0.025, crossbarY + prongSpread * 0.65);
+      ctx.moveTo(shaftFore, crossbarY - prongSpread);
+      ctx.lineTo(shaftFore, crossbarY + prongSpread);
+      for (const pIdx of [-1, -0.5, 0, 0.5, 1]) {
+        const py = crossbarY + pIdx * prongSpread;
+        const tipX = shaftFore + prongLen * (pIdx === 0 ? 1.24 : Math.abs(pIdx) === 0.5 ? 1.04 : 0.92);
+        ctx.moveTo(shaftFore, py);
+        ctx.lineTo(tipX, py);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = '#FFE46B';
+      ctx.lineWidth = Math.max(2.2, inkOuter * 0.52);
+      ctx.stroke();
+    } else if (style === 'sword-grip') {
+      // Wonder Woman Athena Gladius Sword
+      const bladeLen = u * 0.31;
+      // Golden Eagle crossguard
+      ctx.fillStyle = '#F2BE24';
+      ctx.strokeStyle = INK_BLACK;
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.roundRect(r * 0.78, r * 0.05, r * 0.42, r * 1.56, 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Double-edged gleaming Olympian blade + central fuller line
+      const bGrad = ctx.createLinearGradient(r, r * 0.4, r + bladeLen, r * 1.2);
+      bGrad.addColorStop(0, '#B8C7DB');
+      bGrad.addColorStop(0.5, '#FFFFFF');
+      bGrad.addColorStop(1, '#FFF3BD');
+      ctx.fillStyle = bGrad;
+      ctx.lineWidth = Math.max(1.8, inkOuter * 0.54);
+      ctx.beginPath();
+      ctx.moveTo(r * 1.18, r * 0.48);
+      ctx.lineTo(r * 1.18 + bladeLen * 0.84, r * 0.54);
+      ctx.lineTo(r * 1.18 + bladeLen, r * 0.84);
+      ctx.lineTo(r * 1.18 + bladeLen * 0.84, r * 1.14);
+      ctx.lineTo(r * 1.18, r * 1.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = '#7A8CA3';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(r * 1.25, r * 0.84);
+      ctx.lineTo(r * 1.18 + bladeLen * 0.76, r * 0.84);
+      ctx.stroke();
+    } else if (style === 'shield-brace') {
+      // Wonder Woman Round Bronze-and-Gold Aegis Shield with Embossed Olympian Eagle & Sunburst Boss!
+      const sr = u * 0.148;
+      const shGrad = ctx.createRadialGradient(
+        -sr * 0.22,
+        -sr * 0.2,
+        sr * 0.08,
+        0,
+        0,
+        sr,
+      );
+      shGrad.addColorStop(0, '#FFF7CC');
+      shGrad.addColorStop(0.48, '#F2BE24');
+      shGrad.addColorStop(0.84, '#B57B0A');
+      shGrad.addColorStop(1, '#6E4502');
+
+      ctx.fillStyle = shGrad;
+      ctx.strokeStyle = INK_BLACK;
+      ctx.lineWidth = inkOuter * 0.88;
+      ctx.beginPath();
+      ctx.ellipse(0, r * 0.35, sr * 0.74, sr, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner crimson-bronze Greek rim & embossed golden Eagle W crest
+      ctx.strokeStyle = '#7A0B1A';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(0, r * 0.35, sr * 0.52, sr * 0.72, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#FFF7CC';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(-sr * 0.32, r * 0.35 - sr * 0.16);
+      ctx.lineTo(-sr * 0.1, r * 0.35 + sr * 0.16);
+      ctx.lineTo(0, r * 0.35 - sr * 0.04);
+      ctx.lineTo(sr * 0.12, r * 0.35 + sr * 0.16);
+      ctx.lineTo(sr * 0.32, r * 0.35 - sr * 0.16);
+      ctx.stroke();
     }
   }
 
@@ -1064,6 +1363,391 @@ function drawBatmanForearmFins(
   ctx.restore();
 }
 
+function drawNightcrawlerTail(
+  ctx: CanvasRenderingContext2D,
+  pelvis: Vec2,
+  u: number,
+  timeSec: number,
+  baseHex: string,
+  shadowHex: string,
+  highlightHex: string,
+  inkOuter: number,
+): void {
+  const whip1 = Math.sin(timeSec * 3.6) * u * 0.038;
+  const whip2 = Math.cos(timeSec * 2.9) * u * 0.032;
+  const root = { x: pelvis.x - u * 0.055, y: pelvis.y + u * 0.015 };
+  const ctrl1 = { x: root.x - u * 0.34, y: root.y + u * 0.12 + whip2 };
+  const ctrl2 = { x: root.x - u * 0.44 + whip1, y: root.y - u * 0.42 };
+  const tip = { x: root.x - u * 0.15 + whip1 * 1.25, y: root.y - u * 0.52 + whip2 };
+
+  ctx.save();
+  // Bold comic outer ink stroke for prehensile tail shaft
+  ctx.strokeStyle = INK_BLACK;
+  ctx.lineWidth = Math.max(8.5, u * 0.038);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(root.x, root.y);
+  ctx.bezierCurveTo(ctrl1.x, ctrl1.y, ctrl2.x, ctrl2.y, tip.x, tip.y);
+  ctx.stroke();
+
+  ctx.strokeStyle = baseHex;
+  ctx.lineWidth = Math.max(4.8, u * 0.022);
+  ctx.stroke();
+
+  ctx.strokeStyle = highlightHex;
+  ctx.lineWidth = Math.max(1.6, u * 0.007);
+  ctx.stroke();
+
+  // Sharp iconic triangular devil-spade tip at tail apex!
+  const ang = Math.atan2(tip.y - ctrl2.y, tip.x - ctrl2.x);
+  ctx.translate(tip.x, tip.y);
+  ctx.rotate(ang);
+  const sp = u * 0.064;
+  ctx.fillStyle = baseHex;
+  ctx.strokeStyle = INK_BLACK;
+  ctx.lineWidth = inkOuter * 0.72;
+  ctx.beginPath();
+  ctx.moveTo(-sp * 0.18, 0);
+  ctx.lineTo(-sp * 0.48, -sp * 0.62);
+  ctx.quadraticCurveTo(sp * 0.25, -sp * 0.28, sp * 1.12, 0);
+  ctx.quadraticCurveTo(sp * 0.25, sp * 0.28, -sp * 0.48, sp * 0.62);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = shadowHex;
+  ctx.beginPath();
+  ctx.moveTo(-sp * 0.12, 0);
+  ctx.lineTo(sp * 0.96, 0);
+  ctx.lineTo(-sp * 0.4, sp * 0.48);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawFivePointStar(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  outerR: number,
+  innerR: number,
+): void {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i += 1) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const px = cx + Math.cos(a) * r;
+    const py = cy + Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+}
+
+function drawTatteredKneeShreds(
+  ctx: CanvasRenderingContext2D,
+  knee: Vec2,
+  ankle: Vec2,
+  u: number,
+  fabricHex: string,
+  shadowHex: string,
+  inkOuter: number,
+): void {
+  const dx = ankle.x - knee.x;
+  const dy = ankle.y - knee.y;
+  const ang = Math.atan2(dy, dx) - Math.PI / 2;
+  ctx.save();
+  ctx.translate(knee.x, knee.y);
+  ctx.rotate(ang);
+  const w = u * 0.048;
+  const h = u * 0.056;
+  ctx.fillStyle = fabricHex;
+  ctx.strokeStyle = INK_BLACK;
+  ctx.lineWidth = inkOuter * 0.62;
+  ctx.beginPath();
+  ctx.moveTo(-w, -u * 0.01);
+  ctx.lineTo(w, -u * 0.01);
+  ctx.lineTo(w * 1.08, h * 0.72);
+  ctx.lineTo(w * 0.48, h * 0.35);
+  ctx.lineTo(w * 0.1, h);
+  ctx.lineTo(-w * 0.35, h * 0.38);
+  ctx.lineTo(-w * 0.85, h * 0.88);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = shadowHex;
+  ctx.fillRect(-w * 0.9, -u * 0.01, w * 0.5, h * 0.25);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawWolverineBootWingCuff(
+  ctx: CanvasRenderingContext2D,
+  knee: Vec2,
+  ankle: Vec2,
+  u: number,
+  inkOuter: number,
+): void {
+  const dx = ankle.x - knee.x;
+  const dy = ankle.y - knee.y;
+  const ang = Math.atan2(dy, dx) - Math.PI / 2;
+  ctx.save();
+  ctx.translate(knee.x + dx * 0.16, knee.y + dy * 0.16);
+  ctx.rotate(ang);
+  const w = u * 0.052;
+  ctx.fillStyle = '#0D1018';
+  ctx.strokeStyle = INK_BLACK;
+  ctx.lineWidth = inkOuter * 0.55;
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.85, -u * 0.022);
+  ctx.lineTo(0, u * 0.028);
+  ctx.lineTo(w * 1.15, -u * 0.032);
+  ctx.lineTo(w * 0.88, u * 0.012);
+  ctx.lineTo(0, u * 0.054);
+  ctx.lineTo(-w * 0.82, u * 0.012);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawBraceletOfSubmission(
+  ctx: CanvasRenderingContext2D,
+  elbow: Vec2,
+  wrist: Vec2,
+  u: number,
+  inkOuter: number,
+): void {
+  const dx = wrist.x - elbow.x;
+  const dy = wrist.y - elbow.y;
+  const ang = Math.atan2(dy, dx);
+  ctx.save();
+  ctx.translate(elbow.x + dx * 0.48, elbow.y + dy * 0.48);
+  ctx.rotate(ang);
+  const len = Math.hypot(dx, dy) * 0.48;
+  const halfH = u * 0.023;
+  const bGrad = ctx.createLinearGradient(0, -halfH, 0, halfH);
+  bGrad.addColorStop(0, '#8B9BB4');
+  bGrad.addColorStop(0.45, '#FFFFFF');
+  bGrad.addColorStop(1, '#AEBDCF');
+  ctx.fillStyle = bGrad;
+  ctx.strokeStyle = INK_BLACK;
+  ctx.lineWidth = inkOuter * 0.58;
+  ctx.beginPath();
+  ctx.roundRect(-len * 0.5, -halfH, len, halfH * 2, 3);
+  ctx.fill();
+  ctx.stroke();
+
+  // Golden Olympian trim bands at bracelet edges
+  ctx.strokeStyle = '#F2BE24';
+  ctx.lineWidth = 2.0;
+  ctx.beginPath();
+  ctx.moveTo(-len * 0.44, -halfH * 0.88);
+  ctx.lineTo(-len * 0.44, halfH * 0.88);
+  ctx.moveTo(len * 0.44, -halfH * 0.88);
+  ctx.lineTo(len * 0.44, halfH * 0.88);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawBaneWristInjectorAndVeins(
+  ctx: CanvasRenderingContext2D,
+  shoulder: Vec2,
+  elbow: Vec2,
+  wrist: Vec2,
+  u: number,
+  inkOuter: number,
+): void {
+  // Glowing sub-dermal neon-green Venom veins along bicep & forearm!
+  ctx.save();
+  ctx.strokeStyle = '#19FF66';
+  ctx.lineWidth = 1.9;
+  ctx.beginPath();
+  ctx.moveTo(shoulder.x + (elbow.x - shoulder.x) * 0.25, shoulder.y + (elbow.y - shoulder.y) * 0.25);
+  ctx.lineTo(
+    shoulder.x + (elbow.x - shoulder.x) * 0.58 + u * 0.012,
+    shoulder.y + (elbow.y - shoulder.y) * 0.58 - u * 0.008,
+  );
+  ctx.lineTo(elbow.x, elbow.y);
+  ctx.stroke();
+
+  // Wrist Venom control box with glowing green metered dial
+  const mx = elbow.x + (wrist.x - elbow.x) * 0.62;
+  const my = elbow.y + (wrist.y - elbow.y) * 0.62;
+  const ang = Math.atan2(wrist.y - elbow.y, wrist.x - elbow.x);
+  ctx.translate(mx, my);
+  ctx.rotate(ang);
+  ctx.fillStyle = '#1F2430';
+  ctx.strokeStyle = INK_BLACK;
+  ctx.lineWidth = inkOuter * 0.55;
+  ctx.beginPath();
+  ctx.roundRect(-u * 0.028, -u * 0.026, u * 0.056, u * 0.052, 3);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#19FF66';
+  ctx.beginPath();
+  ctx.arc(0, 0, u * 0.012, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawSpiderUnderarmWebWings(
+  ctx: CanvasRenderingContext2D,
+  chest: Vec2,
+  shoulderFront: Vec2,
+  frontElbow: Vec2,
+  u: number,
+): void {
+  const ribAnchor = { x: chest.x + u * 0.042, y: chest.y + u * 0.032 };
+  const armAnchor = {
+    x: shoulderFront.x + (frontElbow.x - shoulderFront.x) * 0.55,
+    y: shoulderFront.y + (frontElbow.y - shoulderFront.y) * 0.55,
+  };
+  ctx.save();
+  ctx.fillStyle = 'rgba(235, 246, 255, 0.34)';
+  ctx.strokeStyle = 'rgba(9, 11, 16, 0.68)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(shoulderFront.x, shoulderFront.y + u * 0.015);
+  ctx.lineTo(armAnchor.x, armAnchor.y);
+  ctx.quadraticCurveTo(
+    (armAnchor.x + ribAnchor.x) * 0.45,
+    (armAnchor.y + ribAnchor.y) * 0.45 - u * 0.015,
+    ribAnchor.x,
+    ribAnchor.y,
+  );
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawDoomsdayBoneSpurCluster(
+  ctx: CanvasRenderingContext2D,
+  anchor: Vec2,
+  dirAngleRad: number,
+  u: number,
+  scale: number,
+  inkOuter: number,
+): void {
+  ctx.save();
+  ctx.translate(anchor.x, anchor.y);
+  ctx.rotate(dirAngleRad);
+  const s = u * 0.068 * scale;
+  ctx.fillStyle = '#EDEAE1';
+  ctx.strokeStyle = INK_BLACK;
+  ctx.lineWidth = inkOuter * 0.66;
+
+  // Triple jagged crystalline Kryptonian bone protrusions
+  for (const [ox, oy, tipX, tipY, w] of [
+    [-0.25, 0, -0.35, -1.05, 0.34],
+    [0.05, -0.05, 0.15, -1.38, 0.42],
+    [0.34, 0.04, 0.58, -0.88, 0.3],
+  ] as const) {
+    ctx.beginPath();
+    ctx.moveTo((ox - w * 0.5) * s, oy * s);
+    ctx.lineTo(tipX * s, tipY * s);
+    ctx.lineTo((ox + w * 0.5) * s, oy * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawBaneVenomBackRig(
+  ctx: CanvasRenderingContext2D,
+  shoulderBack: Vec2,
+  neck: Vec2,
+  frontElbow: Vec2,
+  frontWrist: Vec2,
+  u: number,
+  timeSec: number,
+  inkOuter: number,
+): void {
+  const pulse = 0.78 + Math.sin(timeSec * 6.5) * 0.22;
+  ctx.save();
+  // Dorsal Venom pressure canister mounted behind upper back/shoulder
+  const tankX = shoulderBack.x - u * 0.055;
+  const tankY = shoulderBack.y + u * 0.01;
+  ctx.fillStyle = '#1F2430';
+  ctx.strokeStyle = INK_BLACK;
+  ctx.lineWidth = inkOuter * 0.75;
+  ctx.beginPath();
+  ctx.roundRect(tankX - u * 0.036, tankY - u * 0.035, u * 0.072, u * 0.135, 6);
+  ctx.fill();
+  ctx.stroke();
+
+  // Glowing green Venom chamber window inside dorsal tank
+  ctx.fillStyle = '#19FF66';
+  ctx.globalAlpha = pulse;
+  ctx.fillRect(tankX - u * 0.018, tankY - u * 0.015, u * 0.036, u * 0.09);
+  ctx.globalAlpha = 1;
+
+  // Arching pressurized neon-green Venom hose looping high from skull base -> dorsal tank -> forearm dial!
+  const drawVenomTube = (p0: Vec2, ctrl: Vec2, p1: Vec2) => {
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = Math.max(5.2, u * 0.022);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(p0.x, p0.y);
+    ctx.quadraticCurveTo(ctrl.x, ctrl.y, p1.x, p1.y);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#19FF66';
+    ctx.lineWidth = Math.max(2.6, u * 0.011);
+    ctx.stroke();
+  };
+
+  drawVenomTube(
+    { x: neck.x - u * 0.03, y: neck.y - u * 0.055 },
+    { x: tankX - u * 0.095, y: neck.y - u * 0.09 },
+    { x: tankX, y: tankY },
+  );
+  drawVenomTube(
+    { x: tankX, y: tankY + u * 0.08 },
+    { x: (tankX + frontElbow.x) * 0.5 - u * 0.04, y: frontElbow.y + u * 0.07 },
+    {
+      x: (frontElbow.x + frontWrist.x) * 0.5,
+      y: (frontElbow.y + frontWrist.y) * 0.5,
+    },
+  );
+  ctx.restore();
+}
+
+function drawAtlanteanLimbFin(
+  ctx: CanvasRenderingContext2D,
+  p0: Vec2,
+  p1: Vec2,
+  u: number,
+  finHex: string,
+  inkOuter: number,
+): void {
+  const dx = p1.x - p0.x;
+  const dy = p1.y - p0.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = dy / len;
+  const ny = -dx / len;
+
+  ctx.save();
+  ctx.fillStyle = finHex;
+  ctx.strokeStyle = INK_BLACK;
+  ctx.lineWidth = inkOuter * 0.58;
+  ctx.beginPath();
+  ctx.moveTo(p0.x + dx * 0.22 + nx * u * 0.02, p0.y + dy * 0.22 + ny * u * 0.02);
+  ctx.quadraticCurveTo(
+    p0.x + dx * 0.36 + nx * u * 0.085,
+    p0.y + dy * 0.36 + ny * u * 0.085,
+    p0.x + dx * 0.14 + nx * u * 0.095,
+    p0.y + dy * 0.14 + ny * u * 0.095,
+  );
+  ctx.lineTo(p0.x + dx * 0.68 + nx * u * 0.02, p0.y + dy * 0.68 + ny * u * 0.02);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawRealisticCapeLayer(
   ctx: CanvasRenderingContext2D,
   fighter: FighterSpec,
@@ -1098,7 +1782,9 @@ function drawRealisticCapeLayer(
     fighter.id === 'magneto' ||
     fighter.id === 'batman' ||
     fighter.id === 'superman' ||
-    fighter.id === 'supergirl'
+    fighter.id === 'supergirl' ||
+    fighter.id === 'vision' ||
+    fighter.id === 'martian-manhunter'
   ) {
     capeBase = fighter.palette[1].hex;
     capeShadow = fighter.palette[1].shadowHex;
@@ -1435,6 +2121,40 @@ function drawRealisticCapeLayer(
       hemY - u * 0.02,
     );
     ctx.stroke();
+
+    // Vision & Martian Manhunter bespoke high-standing flared collars!
+    if (style === 'solar-collared') {
+      ctx.fillStyle = capeHighlight;
+      ctx.strokeStyle = INK_BLACK;
+      ctx.lineWidth = inkOuter * 0.82;
+      ctx.beginPath();
+      ctx.moveTo(shoulderBack.x - u * 0.02, shoulderBack.y);
+      ctx.lineTo(shoulderBack.x - u * 0.095, shoulderBack.y - u * 0.13);
+      ctx.lineTo(shoulderBack.x + u * 0.03, shoulderBack.y - u * 0.05);
+      ctx.lineTo(shoulderFront.x - u * 0.02, shoulderFront.y - u * 0.05);
+      ctx.lineTo(shoulderFront.x + u * 0.085, shoulderFront.y - u * 0.125);
+      ctx.lineTo(shoulderFront.x + u * 0.02, shoulderFront.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (style === 'martian-cloak') {
+      ctx.fillStyle = capeBase;
+      ctx.strokeStyle = INK_BLACK;
+      ctx.lineWidth = inkOuter * 0.84;
+      ctx.beginPath();
+      ctx.moveTo(shoulderBack.x - u * 0.04, shoulderBack.y + u * 0.01);
+      ctx.lineTo(shoulderBack.x - u * 0.12, shoulderBack.y - u * 0.11);
+      ctx.quadraticCurveTo(
+        (shoulderBack.x + shoulderFront.x) * 0.5,
+        shoulderBack.y - u * 0.145,
+        shoulderFront.x + u * 0.11,
+        shoulderFront.y - u * 0.1,
+      );
+      ctx.lineTo(shoulderFront.x + u * 0.04, shoulderFront.y + u * 0.01);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
   }
 }
 
@@ -1604,6 +2324,64 @@ function drawBackAura(
       ctx.stroke();
     }
     ctx.restore();
+  } else if (
+    !silhouetteMode &&
+    (aura === 'bamf-brimstone' ||
+      aura === 'gamma-rage' ||
+      aura === 'solar-density' ||
+      aura === 'extinction-quake' ||
+      aura === 'telepathic-psi' ||
+      aura === 'tidal-crest')
+  ) {
+    ctx.save();
+    const energyHex = fighter.palette[3].hex;
+    const halo = ctx.createRadialGradient(
+      chest.x,
+      chest.y,
+      u * 0.04,
+      chest.x,
+      chest.y,
+      u * 0.34,
+    );
+    halo.addColorStop(0, `${energyHex}44`);
+    halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(chest.x, chest.y, u * 0.34, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (aura === 'bamf-brimstone') {
+      // Swirling inked sulfur-violet BAMF! smoke puffs behind Nightcrawler
+      for (let i = 0; i < 4; i += 1) {
+        const ang = timeSec * 1.6 + i * 1.55;
+        const px = chest.x - u * 0.12 + Math.cos(ang) * u * 0.12;
+        const py = chest.y + Math.sin(ang) * u * 0.14;
+        const pr = u * (0.042 + (i % 2) * 0.015);
+        ctx.fillStyle = i % 2 === 0 ? '#3A105E' : '#7D1FA8';
+        ctx.strokeStyle = '#C43BFF';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(px, py, pr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    } else if (aura === 'telepathic-psi') {
+      // Concentric psionic rings behind Martian Manhunter's head/shoulders
+      ctx.strokeStyle = 'rgba(255, 46, 92, 0.55)';
+      ctx.lineWidth = 2;
+      for (const rr of [0.16, 0.24]) {
+        ctx.beginPath();
+        ctx.arc(
+          chest.x + u * 0.02,
+          chest.y - u * 0.18,
+          u * (rr + Math.sin(timeSec * 3.5) * 0.012),
+          0,
+          Math.PI * 2,
+        );
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
   }
 }
 
@@ -1621,8 +2399,13 @@ function drawRealisticTorso(
 ): void {
   const waistHalf = u * 0.08 * fighter.anatomy.waistWidth;
   const hipHalf = u * 0.092 * fighter.anatomy.waistWidth;
-  const isFemale = fighter.id === 'supergirl';
+  const isFemale =
+    fighter.id === 'supergirl' || fighter.id === 'wonder-woman';
   const isTorch = fighter.id === 'torch';
+  const isHeavyBehemoth =
+    fighter.id === 'hulk' ||
+    fighter.id === 'doomsday' ||
+    fighter.id === 'bane';
 
   // Human Torch uses blazing flame orange/plasma gold on torso; Green Lantern uses emerald cuirass
   const torsoPrimary =
@@ -1641,6 +2424,27 @@ function drawRealisticTorso(
       : isTorch
         ? '#FFF4B8'
         : fighter.palette[0].highlightHex;
+
+  if (isHeavyBehemoth) {
+    // Massive Heavyweight Trapezius Muscle Mound bridging neck cleanly to wide deltoids!
+    ctx.save();
+    ctx.fillStyle =
+      fighter.id === 'bane' ? fighter.anatomy.skinHex : torsoPrimary;
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = inkOuter * 0.85;
+    ctx.beginPath();
+    ctx.moveTo(shoulderBack.x - u * 0.01, shoulderBack.y + u * 0.01);
+    ctx.quadraticCurveTo(
+      neck.x,
+      neck.y - u * 0.055,
+      shoulderFront.x + u * 0.01,
+      shoulderFront.y + u * 0.01,
+    );
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
 
   if (fighter.id === 'magneto') {
     ctx.save();
@@ -1675,13 +2479,21 @@ function drawRealisticTorso(
     fighter.id === 'supergirl' ||
     fighter.id === 'cyclops' ||
     fighter.id === 'magneto' ||
-    fighter.id === 'batman'
+    fighter.id === 'batman' ||
+    fighter.id === 'wolverine' ||
+    fighter.id === 'spider-man' ||
+    fighter.id === 'hulk' ||
+    fighter.id === 'doomsday' ||
+    fighter.id === 'bane' ||
+    fighter.id === 'martian-manhunter' ||
+    fighter.id === 'aquaman' ||
+    fighter.id === 'wonder-woman'
       ? fighter.palette[1].hex
       : isTorch
         ? '#D92F09'
         : fighter.palette[0].shadowHex;
 
-  if (fighter.id === 'supergirl') {
+  if (fighter.id === 'supergirl' || fighter.id === 'wonder-woman') {
     const skirtGrad = ctx.createLinearGradient(
       pelvis.x - hipHalf * 1.7,
       pelvis.y,
@@ -1720,6 +2532,16 @@ function drawRealisticTorso(
       pelvis.y + u * 0.098,
     );
     ctx.stroke();
+
+    if (fighter.id === 'wonder-woman') {
+      // White Amazonian stars along cobalt battle pteruges
+      ctx.fillStyle = '#FFFFFF';
+      for (const sx of [-0.85, 0.85]) {
+        ctx.beginPath();
+        ctx.arc(pelvis.x + hipHalf * sx, pelvis.y + u * 0.048, u * 0.011, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
 
     ctx.strokeStyle = INK_BLACK;
     ctx.lineWidth = inkOuter * 0.36;
@@ -2176,6 +2998,241 @@ function drawRealisticTorso(
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+  } else if (emblem === 'nightcrawler-v') {
+    // Classic Dave Cockrum / X-Men '97 High-Peaked Crimson V-Chevron Acrobat Harness!
+    ctx.fillStyle = fighter.palette[1].hex;
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = inkOuter * 0.76;
+    ctx.beginPath();
+    ctx.moveTo(shoulderBack.x - u * 0.105, shoulderBack.y - u * 0.052);
+    ctx.lineTo(chest.x + u * 0.015, pelvis.y - u * 0.01);
+    ctx.lineTo(shoulderFront.x + u * 0.11, shoulderFront.y - u * 0.052);
+    ctx.lineTo(shoulderFront.x + u * 0.02, shoulderFront.y - u * 0.042);
+    ctx.lineTo(chest.x + u * 0.015, chest.y + u * 0.048);
+    ctx.lineTo(shoulderBack.x - u * 0.02, shoulderBack.y - u * 0.042);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (emblem === 'vision-diamond') {
+    // Vision Golden Trapezoid Collar Yoke + Golden Solar Chest Diamond!
+    ctx.fillStyle = fighter.palette[1].hex;
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(shoulderBack.x + u * 0.01, shoulderBack.y - u * 0.01);
+    ctx.lineTo(shoulderFront.x - u * 0.01, shoulderFront.y - u * 0.01);
+    ctx.lineTo(emblemCenter.x + u * 0.04, emblemCenter.y - u * 0.032);
+    ctx.lineTo(emblemCenter.x - u * 0.04, emblemCenter.y - u * 0.032);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    const r = u * 0.046;
+    ctx.fillStyle = '#FFEE55';
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(emblemCenter.x, emblemCenter.y - r * 1.15);
+    ctx.lineTo(emblemCenter.x + r * 0.72, emblemCenter.y);
+    ctx.lineTo(emblemCenter.x, emblemCenter.y + r * 1.15);
+    ctx.lineTo(emblemCenter.x - r * 0.72, emblemCenter.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (emblem === 'wolverine-stripes') {
+    // Flared Metallic-Blue Wolverine Shoulder Pauldrons + Bold Black Tiger-Stripe Rib Chevrons!
+    for (const [sh, dir] of [
+      [shoulderBack, -1],
+      [shoulderFront, 1],
+    ] as const) {
+      ctx.fillStyle = fighter.palette[1].hex;
+      ctx.strokeStyle = INK_BLACK;
+      ctx.lineWidth = inkOuter * 0.78;
+      ctx.beginPath();
+      ctx.moveTo(sh.x - dir * u * 0.02, sh.y - u * 0.036);
+      ctx.lineTo(sh.x + dir * u * 0.098, sh.y - u * 0.062);
+      ctx.lineTo(sh.x + dir * u * 0.056, sh.y + u * 0.032);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.fillStyle = INK_BLACK;
+    for (const ry of [-0.015, 0.034, 0.08]) {
+      const y = chest.y + u * ry;
+      ctx.beginPath();
+      ctx.moveTo(chest.x - waistHalf * 0.96, y - u * 0.014);
+      ctx.lineTo(chest.x - waistHalf * 0.3, y + u * 0.005);
+      ctx.lineTo(chest.x - waistHalf * 0.96, y + u * 0.016);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(chest.x + waistHalf * 1.0, y - u * 0.014);
+      ctx.lineTo(chest.x + waistHalf * 0.38, y + u * 0.005);
+      ctx.lineTo(chest.x + waistHalf * 1.0, y + u * 0.016);
+      ctx.closePath();
+      ctx.fill();
+    }
+  } else if (emblem === 'spider-emblem') {
+    // Authentic Two-Tone Red & Cobalt Spider-Suit Lat Panels + Scalloped Web-Grid + Black Chest Spider!
+    ctx.fillStyle = fighter.palette[1].hex;
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = 1.4;
+    // Left/back cobalt lat flank
+    ctx.beginPath();
+    ctx.moveTo(shoulderBack.x + u * 0.008, shoulderBack.y + u * 0.022);
+    ctx.lineTo(chest.x - waistHalf * 0.42, chest.y + u * 0.028);
+    ctx.lineTo(pelvis.x - waistHalf * 0.48, pelvis.y - u * 0.024);
+    ctx.lineTo(pelvis.x - waistHalf * 0.98, pelvis.y - u * 0.024);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Right/front cobalt lat flank
+    ctx.beginPath();
+    ctx.moveTo(shoulderFront.x - u * 0.008, shoulderFront.y + u * 0.022);
+    ctx.lineTo(chest.x + waistHalf * 0.56, chest.y + u * 0.028);
+    ctx.lineTo(pelvis.x + waistHalf * 0.54, pelvis.y - u * 0.024);
+    ctx.lineTo(pelvis.x + waistHalf * 0.98, pelvis.y - u * 0.024);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Scalloped Spider-Web Ink Lines across Crimson Central Torso Panel
+    ctx.strokeStyle = 'rgba(9, 11, 16, 0.52)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (const wx of [-0.038, 0, 0.038]) {
+      ctx.moveTo(neck.x + u * wx * 0.45, neck.y);
+      ctx.lineTo(pelvis.x + u * wx * 1.1, pelvis.y - u * 0.026);
+    }
+    for (const wy of [-0.035, 0.015, 0.062]) {
+      const y = chest.y + u * wy;
+      ctx.moveTo(chest.x - u * 0.045, y);
+      ctx.quadraticCurveTo(chest.x, y + u * 0.014, chest.x + u * 0.05, y);
+    }
+    ctx.stroke();
+
+    // Sharp Black Spider Symbol at chest center
+    const sx = emblemCenter.x;
+    const sy = emblemCenter.y;
+    ctx.fillStyle = INK_BLACK;
+    ctx.beginPath();
+    ctx.ellipse(sx, sy - u * 0.01, u * 0.012, u * 0.014, 0, 0, Math.PI * 2);
+    ctx.ellipse(sx, sy + u * 0.018, u * 0.017, u * 0.025, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = 2.0;
+    for (const side of [-1, 1]) {
+      for (const legY of [-0.024, -0.006, 0.012, 0.03]) {
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + side * u * 0.036, sy + u * legY);
+        ctx.lineTo(sx + side * u * 0.046, sy + u * (legY * 1.48));
+        ctx.stroke();
+      }
+    }
+  } else if (emblem === 'doomsday-chest-spurs') {
+    // Jagged Ivory Bone Spurs erupting from Doomsday's shoulders, clavicles & ribcage!
+    drawDoomsdayBoneSpurCluster(ctx, shoulderBack, -0.58, u, 1.22, inkOuter);
+    drawDoomsdayBoneSpurCluster(ctx, shoulderFront, 0.55, u, 1.26, inkOuter);
+    drawDoomsdayBoneSpurCluster(
+      ctx,
+      { x: chest.x - u * 0.035, y: chest.y + u * 0.018 },
+      -0.3,
+      u,
+      0.62,
+      inkOuter,
+    );
+    drawDoomsdayBoneSpurCluster(
+      ctx,
+      { x: chest.x + u * 0.055, y: chest.y + u * 0.018 },
+      0.32,
+      u,
+      0.65,
+      inkOuter,
+    );
+  } else if (emblem === 'venom-harness') {
+    // Bane Tactical Leather Singlet Straps & Pressurized Emerald Chest Venom Regulator
+    ctx.strokeStyle = '#0D1017';
+    ctx.lineWidth = u * 0.028;
+    ctx.beginPath();
+    ctx.moveTo(shoulderBack.x + u * 0.01, shoulderBack.y);
+    ctx.lineTo(pelvis.x - waistHalf * 0.5, pelvis.y - u * 0.02);
+    ctx.moveTo(shoulderFront.x - u * 0.01, shoulderFront.y);
+    ctx.lineTo(pelvis.x + waistHalf * 0.5, pelvis.y - u * 0.02);
+    ctx.stroke();
+
+    ctx.fillStyle = '#19FF66';
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(emblemCenter.x, emblemCenter.y, u * 0.023, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (emblem === 'martian-straps') {
+    // Martian Manhunter Crimson Cross-Baldric Straps & Gold Cloak Medallions Linked by Draped Gold Chain!
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = u * 0.032;
+    ctx.beginPath();
+    ctx.moveTo(shoulderBack.x + u * 0.01, shoulderBack.y + u * 0.01);
+    ctx.lineTo(pelvis.x + waistHalf * 0.78, pelvis.y - u * 0.025);
+    ctx.moveTo(shoulderFront.x - u * 0.01, shoulderFront.y + u * 0.01);
+    ctx.lineTo(pelvis.x - waistHalf * 0.78, pelvis.y - u * 0.025);
+    ctx.stroke();
+    ctx.strokeStyle = fighter.palette[2].hex;
+    ctx.lineWidth = u * 0.021;
+    ctx.stroke();
+
+    ctx.strokeStyle = '#FFD447';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(chest.x - u * 0.045, chest.y - u * 0.034);
+    ctx.quadraticCurveTo(chest.x + u * 0.005, chest.y - u * 0.008, chest.x + u * 0.05, chest.y - u * 0.034);
+    ctx.stroke();
+
+    for (const ox of [-u * 0.045, u * 0.05]) {
+      ctx.fillStyle = '#FFD447';
+      ctx.strokeStyle = INK_BLACK;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.arc(chest.x + ox, chest.y - u * 0.034, u * 0.022, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  } else if (emblem === 'aquaman-buckle') {
+    // Overlapping Comic Fish-Scale Mail Texture across Aquaman's Imperial Gold Cuirass!
+    ctx.strokeStyle = 'rgba(120, 65, 0, 0.58)';
+    ctx.lineWidth = 1.25;
+    for (let row = 0; row < 4; row += 1) {
+      const ry = chest.y - u * 0.038 + row * u * 0.034;
+      const shift = (row % 2) * u * 0.016;
+      ctx.beginPath();
+      for (let col = -2; col <= 2; col += 1) {
+        const rx = chest.x + col * u * 0.032 + shift;
+        ctx.moveTo(rx - u * 0.015, ry);
+        ctx.quadraticCurveTo(rx, ry + u * 0.018, rx + u * 0.015, ry);
+      }
+      ctx.stroke();
+    }
+  } else if (emblem === 'wonder-eagle') {
+    // Sculpted Winged Golden Olympian Eagle Double-W Breastplate across Wonder Woman's top cuirass!
+    const ex = emblemCenter.x;
+    const ey = chest.y - u * 0.028;
+    ctx.fillStyle = fighter.palette[2].hex;
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(ex - u * 0.092, ey - u * 0.024);
+    ctx.lineTo(ex - u * 0.032, ey + u * 0.026);
+    ctx.lineTo(ex, ey - u * 0.012);
+    ctx.lineTo(ex + u * 0.034, ey + u * 0.026);
+    ctx.lineTo(ex + u * 0.096, ey - u * 0.024);
+    ctx.lineTo(ex + u * 0.072, ey + u * 0.038);
+    ctx.lineTo(ex, ey + u * 0.018);
+    ctx.lineTo(ex - u * 0.07, ey + u * 0.038);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
   }
 
   const beltY = pelvis.y - u * 0.024;
@@ -2237,13 +3294,51 @@ function drawRealisticTorso(
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('S', pelvis.x + u * 0.014, beltY + 1);
-  } else if (emblem === 'x-bandolier') {
-    const br = u * 0.024;
+  } else if (emblem === 'x-bandolier' || emblem === 'wolverine-stripes') {
+    const br = u * 0.026;
     ctx.fillStyle = fighter.palette[3].hex;
     ctx.strokeStyle = INK_BLACK;
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.arc(pelvis.x + u * 0.012, beltY, br, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Crisp black X-Men cross inside red belt buckle!
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(pelvis.x + u * 0.012 - br * 0.55, beltY - br * 0.55);
+    ctx.lineTo(pelvis.x + u * 0.012 + br * 0.55, beltY + br * 0.55);
+    ctx.moveTo(pelvis.x + u * 0.012 + br * 0.55, beltY - br * 0.55);
+    ctx.lineTo(pelvis.x + u * 0.012 - br * 0.55, beltY + br * 0.55);
+    ctx.stroke();
+  } else if (emblem === 'wonder-eagle') {
+    // Golden Amazonian W-Girdle Point at Waist!
+    const br = u * 0.03;
+    ctx.fillStyle = fighter.palette[2].hex;
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(pelvis.x - br * 1.1, beltY - u * 0.014);
+    ctx.lineTo(pelvis.x + u * 0.014, beltY - u * 0.028);
+    ctx.lineTo(pelvis.x + br * 1.2, beltY - u * 0.014);
+    ctx.lineTo(pelvis.x + u * 0.014, beltY + u * 0.032);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (emblem === 'aquaman-buckle') {
+    // Bold Royal Atlantean A-Crest Belt Buckle!
+    const br = u * 0.036;
+    ctx.fillStyle = fighter.palette[2].hex;
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(pelvis.x + u * 0.014, beltY - br);
+    ctx.lineTo(pelvis.x + u * 0.014 + br * 0.85, beltY + br * 0.85);
+    ctx.lineTo(pelvis.x + u * 0.014, beltY + br * 0.35);
+    ctx.lineTo(pelvis.x + u * 0.014 - br * 0.85, beltY + br * 0.85);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
   }
@@ -2294,6 +3389,18 @@ function drawRealisticStageHead(
     neckBase = fighter.palette[0].hex;
     neckDark = fighter.palette[0].shadowHex;
   } else if (style === 'ruby-visor') {
+    neckBase = fighter.palette[0].hex;
+    neckDark = fighter.palette[0].shadowHex;
+  } else if (style === 'vision-synthezoid') {
+    neckBase = fighter.palette[0].hex;
+    neckDark = fighter.palette[0].shadowHex;
+  } else if (style === 'spidey-mask') {
+    neckBase = fighter.palette[0].hex;
+    neckDark = fighter.palette[0].shadowHex;
+  } else if (style === 'bane-mask') {
+    neckBase = fighter.palette[0].hex;
+    neckDark = fighter.palette[0].shadowHex;
+  } else if (style === 'wolverine-cowl') {
     neckBase = fighter.palette[0].hex;
     neckDark = fighter.palette[0].shadowHex;
   } else if (style === 'flame-crown') {
@@ -3016,22 +4123,362 @@ function drawRealisticStageHead(
     return;
   }
 
+  if (style === 'vision-synthezoid') {
+    // Seamless Emerald Synthezoid Cowl with Angular Widow's-Peak & Machined Cheek Plates!
+    const cowlG = ctx.createLinearGradient(
+      -headR * 0.9,
+      -headR * 1.15,
+      headR * 0.85,
+      headR * 0.85,
+    );
+    cowlG.addColorStop(0, fighter.palette[0].shadowHex);
+    cowlG.addColorStop(0.55, fighter.palette[0].hex);
+    cowlG.addColorStop(1, fighter.palette[0].highlightHex);
+
+    ctx.fillStyle = cowlG;
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = inkOuter * 0.86;
+    ctx.beginPath();
+    ctx.moveTo(-headR * 0.78, headR * 0.78);
+    ctx.bezierCurveTo(
+      -headR * 0.92,
+      -headR * 0.42,
+      -headR * 0.58,
+      -headR * 1.18,
+      headR * 0.18,
+      -headR * 1.16,
+    );
+    ctx.bezierCurveTo(
+      headR * 0.72,
+      -headR * 1.12,
+      headR * 0.86,
+      -headR * 0.56,
+      headR * 0.84,
+      headR * 0.14,
+    );
+    ctx.lineTo(headR * 0.72, headR * 0.8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Inset Crimson Synthezoid Visage with Angular Android Cheek Cutouts & Gold Trim
+    ctx.fillStyle = fighter.palette[2].hex;
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    ctx.moveTo(headR * 0.1, -headR * 0.68);
+    ctx.lineTo(headR * 0.58, -headR * 0.74);
+    ctx.lineTo(headR * 0.82, -headR * 0.52);
+    ctx.lineTo(headR * 0.86, headR * 0.16);
+    ctx.lineTo(headR * 0.7, headR * 0.78);
+    ctx.lineTo(headR * 0.28, headR * 0.84);
+    ctx.lineTo(headR * 0.18, headR * 0.34);
+    ctx.lineTo(headR * 0.04, headR * 0.18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Machined synthezoid panel lines & stern mouth
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(headR * 0.26, -headR * 0.04);
+    ctx.lineTo(headR * 0.24, headR * 0.58);
+    ctx.moveTo(headR * 0.38, headR * 0.46);
+    ctx.lineTo(headR * 0.68, headR * 0.46);
+    ctx.stroke();
+
+    // Glowing Diamond-Almond Synthezoid Eyes
+    ctx.fillStyle = '#FFFDF0';
+    for (const ex of [headR * 0.3, headR * 0.64]) {
+      ctx.beginPath();
+      ctx.moveTo(ex - headR * 0.12, -headR * 0.16);
+      ctx.lineTo(ex, -headR * 0.22);
+      ctx.lineTo(ex + headR * 0.12, -headR * 0.15);
+      ctx.lineTo(ex, -headR * 0.1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Golden Circuitry Bezel + Forehead Solar Jewel at EXACT ('forehead-gem') coordinates (0.64, -0.44)!
+    ctx.strokeStyle = fighter.palette[1].hex;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(headR * 0.34, -headR * 0.44);
+    ctx.lineTo(headR * 0.8, -headR * 0.44);
+    ctx.stroke();
+
+    ctx.fillStyle = '#FFEE55';
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(headR * 0.64, -headR * 0.6);
+    ctx.lineTo(headR * 0.76, -headR * 0.44);
+    ctx.lineTo(headR * 0.64, -headR * 0.28);
+    ctx.lineTo(headR * 0.52, -headR * 0.44);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+    return;
+  }
+
+  if (style === 'wolverine-cowl') {
+    // Iconic Jim Lee / X-Men '97 Wolverine Cowl with Continuous Bridge-Swept Curved Black Mask Wings!
+    ctx.fillStyle = fighter.palette[0].hex;
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = inkOuter * 0.86;
+    ctx.beginPath();
+    ctx.moveTo(-headR * 0.78, headR * 0.76);
+    ctx.bezierCurveTo(
+      -headR * 0.88,
+      -headR * 0.42,
+      -headR * 0.55,
+      -headR * 1.15,
+      headR * 0.2,
+      -headR * 1.12,
+    );
+    ctx.quadraticCurveTo(headR * 0.82, -headR * 1.06, headR * 0.84, -headR * 0.1);
+    ctx.lineTo(headR * 0.72, headR * 0.78);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Logan's rugged stubbled lower jaw & snarling fangs
+    ctx.fillStyle = fighter.anatomy.skinHex;
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(headR * 0.14, headR * 0.16);
+    ctx.lineTo(headR * 0.82, headR * 0.14);
+    ctx.lineTo(headR * 0.78, headR * 0.66);
+    ctx.quadraticCurveTo(headR * 0.54, headR * 0.94, headR * 0.2, headR * 0.86);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 5-o'clock stubble shadow & clenched white feral grin
+    ctx.fillStyle = 'rgba(20, 24, 34, 0.22)';
+    ctx.fillRect(headR * 0.18, headR * 0.56, headR * 0.54, headR * 0.24);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(headR * 0.28, headR * 0.38, headR * 0.42, headR * 0.17);
+    ctx.strokeRect(headR * 0.28, headR * 0.38, headR * 0.42, headR * 0.17);
+
+    // Continuous Swept Black Wolverine Mask Wings uniting at the nasal bridge!
+    ctx.fillStyle = '#0D1018';
+    ctx.lineWidth = inkOuter * 0.82;
+    ctx.beginPath();
+    ctx.moveTo(headR * 0.5, headR * 0.1); // Nasal bridge point!
+    ctx.quadraticCurveTo(headR * 0.05, -headR * 0.45, -headR * 1.16, -headR * 1.72); // Swept rear wing apex
+    ctx.quadraticCurveTo(-headR * 0.82, -headR * 0.55, -headR * 0.44, headR * 0.22);
+    ctx.lineTo(headR * 0.5, headR * 0.1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(headR * 0.5, headR * 0.1);
+    ctx.quadraticCurveTo(headR * 0.82, -headR * 0.52, headR * 1.28, -headR * 1.56); // Flared front wing apex
+    ctx.quadraticCurveTo(headR * 1.04, -headR * 0.45, headR * 0.84, headR * 0.12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing White Angular Comic Lenses inset inside the black wings!
+    ctx.fillStyle = '#FFFFFF';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(headR * 0.08, -headR * 0.34);
+    ctx.lineTo(headR * 0.44, -headR * 0.1);
+    ctx.lineTo(headR * 0.14, -headR * 0.06);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(headR * 0.56, -headR * 0.1);
+    ctx.lineTo(headR * 0.88, -headR * 0.32);
+    ctx.lineTo(headR * 0.8, -headR * 0.06);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+    return;
+  }
+
+  if (style === 'spidey-mask') {
+    // Seamless Crimson Webbed Spider-Man Mask + Concave Scalloped Webs + Expressive McFarlane Lenses!
+    const sGrad = ctx.createLinearGradient(
+      -headR * 0.85,
+      -headR * 1.15,
+      headR * 0.85,
+      headR * 0.9,
+    );
+    sGrad.addColorStop(0, fighter.palette[0].shadowHex);
+    sGrad.addColorStop(0.5, fighter.palette[0].hex);
+    sGrad.addColorStop(1, fighter.palette[0].highlightHex);
+
+    ctx.fillStyle = sGrad;
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = inkOuter * 0.88;
+    ctx.beginPath();
+    ctx.ellipse(headR * 0.05, -headR * 0.05, headR * 0.82, headR * 0.98, 0.05, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Radial mask web spokes + authentic concave scalloped web-arcs!
+    ctx.strokeStyle = 'rgba(9, 11, 16, 0.62)';
+    ctx.lineWidth = 1.25;
+    const webHub = { x: headR * 0.48, y: -headR * 0.08 };
+    const spokes = 10;
+    ctx.beginPath();
+    for (let i = 0; i < spokes; i += 1) {
+      const a = (i / spokes) * Math.PI * 2;
+      ctx.moveTo(webHub.x, webHub.y);
+      ctx.lineTo(webHub.x + Math.cos(a) * headR * 0.95, webHub.y + Math.sin(a) * headR * 0.95);
+    }
+    for (const wr of [0.38, 0.68]) {
+      for (let i = 0; i < spokes; i += 1) {
+        const a0 = (i / spokes) * Math.PI * 2;
+        const a1 = ((i + 1) / spokes) * Math.PI * 2;
+        const am = (a0 + a1) * 0.5;
+        ctx.moveTo(webHub.x + Math.cos(a0) * headR * wr, webHub.y + Math.sin(a0) * headR * wr);
+        ctx.quadraticCurveTo(
+          webHub.x + Math.cos(am) * headR * (wr * 0.82),
+          webHub.y + Math.sin(am) * headR * (wr * 0.82),
+          webHub.x + Math.cos(a1) * headR * wr,
+          webHub.y + Math.sin(a1) * headR * wr,
+        );
+      }
+    }
+    ctx.stroke();
+
+    // Giant Bold Ink-Rimmed White McFarlane Lenses!
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = Math.max(2.6, inkOuter * 0.68);
+    ctx.beginPath();
+    ctx.moveTo(-headR * 0.02, -headR * 0.46);
+    ctx.quadraticCurveTo(headR * 0.3, -headR * 0.36, headR * 0.43, -headR * 0.04);
+    ctx.quadraticCurveTo(headR * 0.12, headR * 0.12, -headR * 0.02, -headR * 0.46);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(headR * 0.54, -headR * 0.04);
+    ctx.quadraticCurveTo(headR * 0.68, -headR * 0.4, headR * 0.88, -headR * 0.42);
+    ctx.quadraticCurveTo(headR * 0.84, headR * 0.1, headR * 0.54, -headR * 0.04);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+    return;
+  }
+
+  if (style === 'bane-mask') {
+    // Classic Knightfall Santa Prisca Luchador Mask: Twin Curved White Eye-Stripes + Stitched Silver Grille!
+    ctx.fillStyle = fighter.palette[0].hex;
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = inkOuter * 0.88;
+    ctx.beginPath();
+    ctx.ellipse(headR * 0.05, -headR * 0.04, headR * 0.82, headR * 0.96, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Twin iconic white Luchador eye-surround chevrons sweeping up over the skull
+    ctx.fillStyle = fighter.palette[2].hex;
+    for (const [x0, x1] of [
+      [0.06, 0.42],
+      [0.52, 0.8],
+    ] as const) {
+      ctx.beginPath();
+      ctx.moveTo(headR * x0, -headR * 0.88);
+      ctx.lineTo(headR * x1, -headR * 0.84);
+      ctx.lineTo(headR * (x1 + 0.04), headR * 0.06);
+      ctx.lineTo(headR * (x0 + 0.04), headR * 0.08);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Menacing Red-Rimmed Luchador Ocular Slits
+    ctx.fillStyle = '#FF2E4C';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(headR * 0.12, -headR * 0.24);
+    ctx.lineTo(headR * 0.42, -headR * 0.15);
+    ctx.lineTo(headR * 0.16, -headR * 0.08);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(headR * 0.56, -headR * 0.15);
+    ctx.lineTo(headR * 0.82, -headR * 0.24);
+    ctx.lineTo(headR * 0.76, -headR * 0.08);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Stitched Silver Respirator / Mouth Grille
+    ctx.fillStyle = '#B8C4D6';
+    ctx.beginPath();
+    ctx.roundRect(headR * 0.26, headR * 0.26, headR * 0.48, headR * 0.36, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    for (const gx of [0.36, 0.48, 0.6]) {
+      ctx.moveTo(headR * gx, headR * 0.28);
+      ctx.lineTo(headR * gx, headR * 0.6);
+    }
+    ctx.stroke();
+
+    // Glowing Neon-Green Cranial Venom Injector Plug at occiput
+    ctx.fillStyle = '#19FF66';
+    ctx.beginPath();
+    ctx.arc(-headR * 0.62, headR * 0.15, headR * 0.17, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+    return;
+  }
+
   // ============================================================================
-  // MODEL C: OPEN-COLLAR HEROES WITH SMOOTH BEZIER HAIR
-  // (Sentry, Superman, Supergirl, Green Lantern)
+  // MODEL C: OPEN-COLLAR HEROES & MONSTERS WITH SMOOTH BEZIER HAIR / HORNS
+  // (Sentry, Superman, Supergirl, Green Lantern, Nightcrawler, Hulk, Doomsday, Martian Manhunter, Aquaman, Wonder Woman)
   // ============================================================================
-  const isFemale = fighter.id === 'supergirl';
+  const isFemale =
+    fighter.id === 'supergirl' || fighter.id === 'wonder-woman';
   const sway = Math.sin(timeSec * 3.2) * headR * 0.12;
 
-  // 1. Smooth Continuous S-Wave Back Hair Volume (Sentry & Supergirl — NO stiff spikes!)
-  if (style === 'flowing-mane') {
+  // 1. Smooth Continuous S-Wave Back Hair Volume (Sentry, Supergirl, Aquaman, Wonder Woman, Doomsday shock-mane!)
+  if (
+    style === 'flowing-mane' ||
+    style === 'atlantean-crown' ||
+    style === 'amazon-tiara' ||
+    style === 'doomsday-spurs'
+  ) {
     const hairGrad = ctx.createLinearGradient(
       -headR * 1.85,
       -headR * 1.1,
       headR * 0.3,
       headR * 1.45,
     );
-    if (voidIntensity > 0.5) {
+    if (style === 'amazon-tiara') {
+      hairGrad.addColorStop(0, '#27324F');
+      hairGrad.addColorStop(0.45, '#111626');
+      hairGrad.addColorStop(1, '#070910');
+    } else if (style === 'doomsday-spurs') {
+      hairGrad.addColorStop(0, '#FFFFFF');
+      hairGrad.addColorStop(0.55, '#DCE2EC');
+      hairGrad.addColorStop(1, '#8F99AB');
+    } else if (voidIntensity > 0.5) {
       hairGrad.addColorStop(0, '#0C0517');
       hairGrad.addColorStop(0.6, '#261142');
       hairGrad.addColorStop(1, '#4A1F7A');
@@ -3135,33 +4582,36 @@ function drawRealisticStageHead(
       ? '#07030D'
       : fighter.anatomy.skinShadowHex;
 
+  const isMartianDome = style === 'martian-brow';
+  const isHeavyJaw = style === 'gamma-brow' || style === 'doomsday-spurs';
+
   const traceCranium34 = () => {
     ctx.beginPath();
-    ctx.moveTo(-headR * 0.72, -headR * 0.48);
+    ctx.moveTo(-headR * 0.74, -headR * 0.48);
     ctx.bezierCurveTo(
-      -headR * 0.68,
-      -headR * 1.16,
-      headR * 0.48,
-      -headR * 1.18,
-      headR * 0.74,
+      -headR * (isMartianDome ? 0.88 : 0.68),
+      -headR * (isMartianDome ? 1.48 : 1.16),
+      headR * (isMartianDome ? 0.42 : 0.48),
+      -headR * (isMartianDome ? 1.5 : 1.18),
+      headR * (isMartianDome ? 0.8 : 0.74),
       -headR * 0.48,
     );
-    ctx.lineTo(headR * 0.78, -headR * 0.24);
+    ctx.lineTo(headR * (isMartianDome || isHeavyJaw ? 0.88 : 0.78), -headR * 0.24);
     ctx.lineTo(headR * 0.72, -headR * 0.12);
     ctx.lineTo(headR * (isFemale ? 0.84 : 0.88), headR * 0.12);
     ctx.lineTo(headR * 0.76, headR * 0.24);
-    ctx.lineTo(headR * (isFemale ? 0.72 : 0.76), headR * 0.54);
+    ctx.lineTo(headR * (isFemale ? 0.72 : isHeavyJaw ? 0.86 : 0.76), headR * 0.58);
     ctx.quadraticCurveTo(
-      headR * 0.62,
-      headR * (isFemale ? 0.88 : 0.94),
+      headR * (isHeavyJaw ? 0.74 : 0.62),
+      headR * (isFemale ? 0.88 : isHeavyJaw ? 1.0 : 0.94),
       headR * 0.34,
-      headR * (isFemale ? 0.9 : 0.95),
+      headR * (isFemale ? 0.9 : isHeavyJaw ? 1.02 : 0.95),
     );
-    ctx.lineTo(-headR * 0.3, headR * 0.74);
+    ctx.lineTo(-headR * 0.32, headR * 0.76);
     ctx.quadraticCurveTo(
       -headR * 0.78,
       headR * 0.32,
-      -headR * 0.72,
+      -headR * 0.74,
       -headR * 0.48,
     );
     ctx.closePath();
@@ -3203,7 +4653,12 @@ function drawRealisticStageHead(
   ctx.lineWidth = inkOuter * 0.88;
   ctx.stroke();
 
-  if (style !== 'flowing-mane') {
+  if (
+    style !== 'flowing-mane' &&
+    style !== 'nightcrawler-mane' &&
+    style !== 'doomsday-spurs' &&
+    style !== 'martian-brow'
+  ) {
     ctx.fillStyle = skinBase;
     ctx.strokeStyle = INK_BLACK;
     ctx.lineWidth = Math.max(1.2, inkOuter * 0.42);
@@ -3221,31 +4676,63 @@ function drawRealisticStageHead(
     ctx.stroke();
   }
 
-  ctx.lineWidth = Math.max(1.05, inkOuter * 0.3);
-  ctx.beginPath();
-  ctx.moveTo(headR * 0.5, -headR * 0.2);
-  ctx.lineTo(headR * 0.66, headR * 0.14);
-  ctx.lineTo(headR * 0.42, headR * 0.18);
-  ctx.moveTo(headR * 0.22, headR * 0.43);
-  ctx.quadraticCurveTo(headR * 0.44, headR * 0.4, headR * 0.64, headR * 0.43);
-  ctx.moveTo(headR * 0.34, headR * 0.56);
-  ctx.lineTo(headR * 0.5, headR * 0.56);
-  ctx.stroke();
+  // Roaring fangs / clenched teeth for Hulk & Doomsday; warm red lips for Wonder Woman; canine smirk for Nightcrawler!
+  if (style === 'gamma-brow' || style === 'doomsday-spurs') {
+    ctx.fillStyle = style === 'doomsday-spurs' ? '#EDEAE1' : '#FFFFFF';
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(headR * 0.24, headR * 0.38, headR * 0.48, headR * 0.2, 2);
+    ctx.fill();
+    ctx.stroke();
+    if (style === 'doomsday-spurs') {
+      // Jagged fused exterior bone-fang teeth
+      ctx.beginPath();
+      for (const fx of [0.34, 0.46, 0.58]) {
+        ctx.moveTo(headR * fx, headR * 0.38);
+        ctx.lineTo(headR * (fx + 0.03), headR * 0.58);
+      }
+      ctx.stroke();
+    }
+  } else {
+    ctx.lineWidth = Math.max(1.05, inkOuter * 0.3);
+    ctx.beginPath();
+    ctx.moveTo(headR * 0.5, -headR * 0.2);
+    ctx.lineTo(headR * 0.66, headR * 0.14);
+    ctx.lineTo(headR * 0.42, headR * 0.18);
+    ctx.moveTo(headR * 0.22, headR * 0.43);
+    ctx.quadraticCurveTo(headR * 0.44, headR * 0.4, headR * 0.64, headR * 0.43);
+    ctx.moveTo(headR * 0.34, headR * 0.56);
+    ctx.lineTo(headR * 0.5, headR * 0.56);
+    ctx.stroke();
+  }
 
   // 3. Almond Eyes & Brows
   const isGlowing =
     fighter.id === 'green-lantern' ||
     fighter.id === 'supergirl' ||
-    fighter.id === 'sentry';
+    fighter.id === 'sentry' ||
+    fighter.id === 'nightcrawler' ||
+    fighter.id === 'hulk' ||
+    fighter.id === 'doomsday' ||
+    fighter.id === 'martian-manhunter';
 
   const irisColor =
-    fighter.id === 'superman'
+    fighter.id === 'superman' || fighter.id === 'wonder-woman'
       ? '#2979FF'
-      : fighter.id === 'green-lantern' || fighter.id === 'supergirl'
-        ? fighter.palette[3].hex
-        : voidIntensity > 0.45
-          ? '#D49BFF'
-          : '#FFE47A';
+      : fighter.id === 'aquaman'
+        ? '#F5B82E'
+        : fighter.id === 'nightcrawler'
+          ? '#FFE838'
+          : fighter.id === 'green-lantern' ||
+              fighter.id === 'supergirl' ||
+              fighter.id === 'hulk' ||
+              fighter.id === 'doomsday' ||
+              fighter.id === 'martian-manhunter'
+            ? fighter.palette[3].hex
+            : voidIntensity > 0.45
+              ? '#D49BFF'
+              : '#FFE47A';
 
   for (const eye of [
     { x: headR * 0.22, y: -headR * 0.16, w: headR * 0.22 },
@@ -3410,6 +4897,243 @@ function drawRealisticStageHead(
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+  } else if (style === 'nightcrawler-mane') {
+    // Shaggy Blue-Black Layered Hair Locks FIRST, then Long Swept-Back Pointed Indigo Elf Ears jutting clearly past hair!
+    const ncHair = ctx.createLinearGradient(
+      -headR * 1.15,
+      -headR * 1.45,
+      headR * 0.9,
+      headR * 0.4,
+    );
+    ncHair.addColorStop(0, '#070B19');
+    ncHair.addColorStop(0.6, '#131D42');
+    ncHair.addColorStop(1, '#273D7D');
+    ctx.fillStyle = ncHair;
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = inkOuter * 0.76;
+    ctx.beginPath();
+    ctx.moveTo(-headR * 0.78, headR * 0.42);
+    ctx.lineTo(-headR * 1.04, headR * 0.14);
+    ctx.bezierCurveTo(
+      -headR * 1.12,
+      -headR * 1.24,
+      headR * 0.32,
+      -headR * 1.52,
+      headR * 0.98,
+      -headR * 0.54,
+    );
+    ctx.lineTo(headR * 0.54, -headR * 0.44);
+    ctx.lineTo(headR * 0.44, -headR * 0.66);
+    ctx.lineTo(headR * 0.06, -headR * 0.38);
+    ctx.lineTo(-headR * 0.34, -headR * 0.24);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Far-side pointed elf ear tip peeking past right temple!
+    ctx.fillStyle = skinBase;
+    ctx.lineWidth = inkOuter * 0.62;
+    ctx.beginPath();
+    ctx.moveTo(headR * 0.74, -headR * 0.22);
+    ctx.lineTo(headR * 1.18, -headR * 0.46);
+    ctx.lineTo(headR * 0.8, -headR * 0.02);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // LONG, Tapered, Swept-Back Indigo Elf Ear jutting prominently out over the shaggy hair!
+    ctx.fillStyle = skinBase;
+    ctx.lineWidth = inkOuter * 0.72;
+    ctx.beginPath();
+    ctx.moveTo(-headR * 0.16, headR * 0.16);
+    ctx.quadraticCurveTo(
+      -headR * 0.82,
+      headR * 0.06,
+      -headR * 1.54,
+      -headR * 0.46,
+    );
+    ctx.quadraticCurveTo(
+      -headR * 0.92,
+      -headR * 0.34,
+      -headR * 0.24,
+      -headR * 0.16,
+    );
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner elf-ear fold shadow line
+    ctx.strokeStyle = skinShadow;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-headR * 0.3, headR * 0.03);
+    ctx.lineTo(-headR * 1.26, -headR * 0.36);
+    ctx.stroke();
+  } else if (style === 'gamma-brow') {
+    // Hulk Overhanging Neanderthal Gamma Brow Ridge + Shaggy Kirby/Keown Black Hair Locks!
+    ctx.fillStyle = skinShadow;
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(headR * 0.02, -headR * 0.34);
+    ctx.lineTo(headR * 0.86, -headR * 0.3);
+    ctx.lineTo(headR * 0.82, -headR * 0.18);
+    ctx.lineTo(headR * 0.04, -headR * 0.22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#121714';
+    ctx.lineWidth = inkOuter * 0.78;
+    ctx.beginPath();
+    ctx.moveTo(-headR * 0.8, -headR * 0.14);
+    ctx.lineTo(-headR * 0.88, -headR * 1.06);
+    ctx.lineTo(-headR * 0.38, -headR * 1.36);
+    ctx.lineTo(headR * 0.18, -headR * 1.3);
+    ctx.lineTo(headR * 0.82, -headR * 1.04);
+    ctx.lineTo(headR * 0.86, -headR * 0.54);
+    ctx.lineTo(headR * 0.56, -headR * 0.68);
+    ctx.lineTo(headR * 0.36, -headR * 0.48);
+    ctx.lineTo(headR * 0.14, -headR * 0.66);
+    ctx.lineTo(-headR * 0.26, -headR * 0.48);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (style === 'doomsday-spurs') {
+    // Doomsday Deep Sunken Eye-Socket Shadow + Interlocking Jagged Ivory Bone-Brow Crown & Chin Tusks!
+    ctx.fillStyle = '#0D1017';
+    ctx.fillRect(headR * 0.08, -headR * 0.28, headR * 0.7, headR * 0.18);
+    ctx.fillStyle = '#FF2A3C';
+    ctx.fillRect(headR * 0.18, -headR * 0.22, headR * 0.18, headR * 0.08);
+    ctx.fillRect(headR * 0.56, -headR * 0.22, headR * 0.16, headR * 0.08);
+
+    ctx.fillStyle = '#EDEAE1';
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = inkOuter * 0.72;
+    for (const [bx, by, tx, ty, hw] of [
+      [-0.08, -0.36, 0.05, -0.96, 0.15],
+      [0.24, -0.36, 0.48, -1.06, 0.17],
+      [0.58, -0.34, 0.96, -0.88, 0.16],
+      [0.24, 0.82, 0.34, 1.38, 0.14],
+      [0.5, 0.8, 0.72, 1.34, 0.15],
+      [0.72, 0.7, 1.02, 1.16, 0.13],
+    ] as const) {
+      ctx.beginPath();
+      ctx.moveTo(headR * (bx - hw), headR * by);
+      ctx.lineTo(headR * tx, headR * ty);
+      ctx.lineTo(headR * (bx + hw), headR * by);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  } else if (style === 'martian-brow') {
+    // Seamless Martian Supraorbital Brow Shelf Shadow & Hollow Alien Cheek Contour (ZERO fake hair-cap seam!)
+    ctx.fillStyle = skinShadow;
+    ctx.beginPath();
+    ctx.moveTo(headR * 0.04, -headR * 0.38);
+    ctx.quadraticCurveTo(headR * 0.52, -headR * 0.44, headR * 0.86, -headR * 0.28);
+    ctx.lineTo(headR * 0.8, -headR * 0.18);
+    ctx.lineTo(headR * 0.06, -headR * 0.24);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(headR * 0.06, -headR * 0.34);
+    ctx.quadraticCurveTo(headR * 0.52, -headR * 0.4, headR * 0.86, -headR * 0.26);
+    ctx.moveTo(headR * 0.12, headR * 0.16);
+    ctx.lineTo(headR * 0.36, headR * 0.52);
+    ctx.stroke();
+  } else if (style === 'atlantean-crown') {
+    // Aquaman Contoured Bronze-Gold Royal Beard & Mustache FIRST, then Flowing Sunlit Golden Hair Locks!
+    const beardGrad = ctx.createLinearGradient(0, headR * 0.32, headR * 0.8, headR * 1.05);
+    beardGrad.addColorStop(0, '#9E5E00');
+    beardGrad.addColorStop(0.6, '#D48304');
+    beardGrad.addColorStop(1, '#F29F05');
+    ctx.fillStyle = beardGrad;
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = inkOuter * 0.7;
+    ctx.beginPath();
+    ctx.moveTo(-headR * 0.04, headR * 0.24);
+    ctx.lineTo(headR * 0.16, headR * 0.42);
+    ctx.lineTo(headR * 0.44, headR * 0.32);
+    ctx.lineTo(headR * 0.78, headR * 0.36);
+    ctx.lineTo(headR * 0.74, headR * 0.98);
+    ctx.quadraticCurveTo(headR * 0.46, headR * 1.08, headR * 0.14, headR * 0.96);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Small lip cutout inside royal beard
+    ctx.fillStyle = skinShadow;
+    ctx.fillRect(headR * 0.36, headR * 0.43, headR * 0.26, headR * 0.08);
+
+    ctx.fillStyle = fighter.palette[0].highlightHex;
+    ctx.lineWidth = inkOuter * 0.72;
+    ctx.beginPath();
+    ctx.moveTo(-headR * 0.78, -headR * 0.24);
+    ctx.bezierCurveTo(
+      -headR * 0.74,
+      -headR * 1.38,
+      headR * 0.44,
+      -headR * 1.4,
+      headR * 0.86,
+      -headR * 0.54,
+    );
+    ctx.lineTo(headR * 0.22, -headR * 0.62);
+    ctx.lineTo(-headR * 0.34, -headR * 0.18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (style === 'amazon-tiara') {
+    // Wonder Woman Flowing Raven Hair with Classic Comic Midnight-Blue Sheen + Sculpted 5-Point Star Tiara!
+    ctx.fillStyle = '#0D1220';
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = inkOuter * 0.74;
+    ctx.beginPath();
+    ctx.moveTo(-headR * 0.78, -headR * 0.25);
+    ctx.bezierCurveTo(
+      -headR * 0.72,
+      -headR * 1.4,
+      headR * 0.46,
+      -headR * 1.4,
+      headR * 0.84,
+      -headR * 0.56,
+    );
+    ctx.lineTo(headR * 0.18, -headR * 0.66);
+    ctx.lineTo(-headR * 0.36, -headR * 0.2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Classic comic blue hair sheen highlight ribbon
+    ctx.fillStyle = '#2A529E';
+    ctx.beginPath();
+    ctx.ellipse(-headR * 0.08, -headR * 0.96, headR * 0.32, headR * 0.09, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Royal Gold V-Peaked Tiara + True 5-Pointed Ruby Red Star + Gold Stud Earring!
+    ctx.fillStyle = fighter.palette[2].hex;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-headR * 0.16, -headR * 0.46);
+    ctx.lineTo(headR * 0.54, -headR * 0.74);
+    ctx.lineTo(headR * 0.84, -headR * 0.44);
+    ctx.lineTo(headR * 0.78, -headR * 0.29);
+    ctx.lineTo(-headR * 0.12, -headR * 0.32);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#E01E2B';
+    drawFivePointStar(ctx, headR * 0.53, -headR * 0.48, headR * 0.14, headR * 0.06);
+    ctx.fill();
+
+    ctx.fillStyle = '#FFD43B';
+    ctx.beginPath();
+    ctx.arc(-headR * 0.3, headR * 0.24, headR * 0.065, 0, Math.PI * 2);
+    ctx.fill();
   } else {
     // Supergirl: smooth lifted side-parted blonde wave framing brow & temple
     const kFront = ctx.createLinearGradient(
@@ -3693,6 +5417,79 @@ function drawForegroundConstructsAndVfx(
       ctx.stroke();
     }
     ctx.restore();
+  } else if (aura === 'spider-sense') {
+    // Iconic Jagged Golden Spider-Sense Tingle Bolts around Spider-Man's crown!
+    ctx.save();
+    const headY = chest.y - u * 0.24;
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = 3.8;
+    for (const ang of [-2.4, -1.85, -1.15, -0.55]) {
+      const wob = Math.sin(timeSec * 14 + ang * 3) * u * 0.012;
+      const r0 = u * 0.115;
+      const r1 = u * 0.175;
+      ctx.beginPath();
+      ctx.moveTo(chest.x + u * 0.04 + Math.cos(ang) * r0, headY + Math.sin(ang) * r0);
+      ctx.lineTo(
+        chest.x + u * 0.04 + Math.cos(ang + 0.1) * ((r0 + r1) * 0.5) + wob,
+        headY + Math.sin(ang + 0.1) * ((r0 + r1) * 0.5),
+      );
+      ctx.lineTo(chest.x + u * 0.04 + Math.cos(ang) * r1, headY + Math.sin(ang) * r1);
+      ctx.stroke();
+      ctx.strokeStyle = '#FFE033';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.strokeStyle = INK_BLACK;
+      ctx.lineWidth = 3.8;
+    }
+    ctx.restore();
+  } else if (aura === 'tidal-crest') {
+    // Swirling Azure Water Droplets around Aquaman's Trident hand & ankles
+    ctx.save();
+    for (let i = 0; i < 5; i += 1) {
+      const a = timeSec * 2.8 + i * 1.25;
+      const px = chest.x + Math.cos(a) * u * 0.22;
+      const py = chest.y + u * 0.14 + Math.sin(a * 1.4) * u * 0.12;
+      ctx.fillStyle = i % 2 === 0 ? '#17D4FF' : '#E0FAFF';
+      ctx.strokeStyle = INK_BLACK;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(px, py, u * 0.016, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  } else if (aura === 'golden-truth') {
+    // Coiled Glowing Golden Lasso of Truth at Wonder Woman's hip!
+    ctx.save();
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.ellipse(chest.x - u * 0.08, chest.y + u * 0.15, u * 0.035, u * 0.055, 0.25, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = '#FFE047';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+    ctx.restore();
+  } else if (
+    aura === 'gamma-rage' ||
+    aura === 'extinction-quake' ||
+    aura === 'venom-surge'
+  ) {
+    // Levitating rubble / bio-energy sparks around heavyweights
+    ctx.save();
+    for (let i = 0; i < 4; i += 1) {
+      const p = (timeSec * 0.9 + i * 0.25) % 1;
+      const px = chest.x + (i - 1.5) * u * 0.14;
+      const py = -u * 0.04 - p * u * 0.48;
+      ctx.fillStyle = fighter.palette[3].hex;
+      ctx.strokeStyle = INK_BLACK;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(px, py, u * 0.015 * (1 - p * 0.4), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 }
 
@@ -3845,6 +5642,12 @@ function drawCombatStateVfxLayer(
     if (anim.muzzleAnchor === 'both-hands') {
       mx = (frontWrist.x + backWrist.x) * 0.5 + u * 0.04;
       my = (frontWrist.y + backWrist.y) * 0.5;
+    } else if (anim.muzzleAnchor === 'forehead-gem') {
+      const rot = degToRad(headTilt * 0.5);
+      const lx = headR * 0.64;
+      const ly = -headR * 0.44;
+      mx = headCenter.x + lx * Math.cos(rot) - ly * Math.sin(rot);
+      my = headCenter.y + lx * Math.sin(rot) + ly * Math.cos(rot);
     } else if (anim.muzzleAnchor === 'visor-eyes') {
       const rot = degToRad(headTilt * 0.5);
       const lx = fighter.id === 'cyclops' ? headR * 0.88 : headR * 0.68;
@@ -3990,6 +5793,145 @@ function drawCombatStateVfxLayer(
     ctx.stroke();
     ctx.restore();
   }
+
+  // 5. Nightcrawler Disappearing BAMF! Teleport Implosion Cloud, Departure Ghost & Dimensional Tear Lines!
+  if (anim.bamfWarpAlpha && anim.bamfWarpAlpha > 0.05) {
+    const ba = anim.bamfWarpAlpha;
+    const isVanished = (anim.phaseAlpha ?? 1) < 0.35;
+    const depX = chest.x + (anim.bamfDepartureOffsetX_U ?? -0.28) * u;
+    const depY = chest.y + u * 0.03;
+    ctx.save();
+
+    const drawSulfurCloudCluster = (
+      cx: number,
+      cy: number,
+      scale: number,
+      alpha: number,
+      spinDir: number,
+    ) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      // Vivid Brimstone Portal Radial Glow (pops against both dark and light arenas!)
+      const portalGlow = ctx.createRadialGradient(
+        cx,
+        cy,
+        u * 0.02,
+        cx,
+        cy,
+        u * 0.3 * scale,
+      );
+      portalGlow.addColorStop(0, 'rgba(255, 168, 255, 0.92)');
+      portalGlow.addColorStop(0.45, 'rgba(182, 42, 255, 0.62)');
+      portalGlow.addColorStop(1, 'rgba(58, 10, 99, 0)');
+      ctx.fillStyle = portalGlow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, u * 0.3 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Volumetric outer & mid plum-violet comic smoke billows
+      for (let c = 0; c < 7; c += 1) {
+        const ang = (c / 7) * Math.PI * 2 + anim.frameIndex * 0.32 * spinDir;
+        const dist = u * (c % 2 === 0 ? 0.125 : 0.085) * scale;
+        const px = cx + Math.cos(ang) * dist;
+        const py = cy + Math.sin(ang) * dist * 1.25;
+        const pr = u * (0.072 + (c % 3) * 0.018) * scale;
+        ctx.fillStyle = c % 2 === 0 ? '#5C1499' : '#9E2BEB';
+        ctx.strokeStyle = INK_BLACK;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(px, py, pr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Bright magenta inner comic smoke highlight crescent
+        ctx.fillStyle = '#EE8CFF';
+        ctx.beginPath();
+        ctx.arc(px - pr * 0.18, py - pr * 0.18, pr * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    };
+
+    // Departure cloud left behind at origin point
+    drawSulfurCloudCluster(depX, depY, 0.92 * ba + 0.15, Math.min(1, ba * 0.92), 1);
+
+    // Imploding rift cloud & dimensional dematerialization streaks around Kurt's vanishing/reappearing body!
+    if (isVanished) {
+      drawSulfurCloudCluster(chest.x, chest.y + u * 0.02, 1.08, 0.96, -1);
+
+      // Vertical & horizontal dimensional implosion streaks + sulfur-gold brimstone sparks!
+      ctx.globalAlpha = 1;
+      for (let s = -2; s <= 2; s += 1) {
+        const sx = chest.x + s * u * 0.042;
+        ctx.strokeStyle = s === 0 ? '#FFF6B0' : '#F59EFF';
+        ctx.lineWidth = s === 0 ? 3.8 : 2.2;
+        ctx.beginPath();
+        ctx.moveTo(sx, chest.y - u * 0.34);
+        ctx.lineTo(sx, chest.y + u * 0.36);
+        ctx.stroke();
+      }
+      for (let e = 0; e < 6; e += 1) {
+        const ea = (e / 6) * Math.PI * 2 + anim.frameIndex * 0.5;
+        const ex = chest.x + Math.cos(ea) * u * 0.18;
+        const ey = chest.y + Math.sin(ea) * u * 0.22;
+        ctx.fillStyle = e % 2 === 0 ? '#FFE84D' : '#FF85FF';
+        ctx.strokeStyle = INK_BLACK;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(ex, ey, u * 0.018, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    } else {
+      drawSulfurCloudCluster(chest.x, chest.y + u * 0.02, 0.68 * ba, ba * 0.65, -1);
+    }
+
+    // Crisp comic-book starburst + "BAMF!" dimensional stamp!
+    const labelX = isVanished ? chest.x : depX;
+    const labelY = (isVanished ? chest.y : depY) - u * 0.23;
+    ctx.globalAlpha = Math.min(1, ba * 1.15);
+    ctx.fillStyle = '#B829FF';
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let k = 0; k < 12; k += 1) {
+      const ka = (k / 12) * Math.PI * 2;
+      const kr = k % 2 === 0 ? u * 0.155 : u * 0.088;
+      const kx = labelX + Math.cos(ka) * kr;
+      const ky = labelY - u * 0.02 + Math.sin(ka) * kr * 0.52;
+      if (k === 0) ctx.moveTo(kx, ky);
+      else ctx.lineTo(kx, ky);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.font = `italic 900 ${Math.max(13, Math.round(u * 0.092))}px Bahnschrift, Impact, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.strokeStyle = INK_BLACK;
+    ctx.lineWidth = 4.5;
+    ctx.strokeText('BAMF!', labelX, labelY);
+    ctx.fillStyle = '#FFE84D';
+    ctx.fillText('BAMF!', labelX, labelY);
+    ctx.restore();
+  }
+
+  // 6. Vision & Martian Manhunter Holographic / Astral Density-Phase Shimmer Outline!
+  if (
+    anim.phaseAlpha !== undefined &&
+    anim.phaseAlpha < 0.85 &&
+    (fighter.id === 'vision' || fighter.id === 'martian-manhunter')
+  ) {
+    ctx.save();
+    ctx.strokeStyle = fighter.id === 'vision' ? '#63F5FF' : '#FF2E5C';
+    ctx.lineWidth = 2.4;
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    ctx.ellipse(chest.x, chest.y + u * 0.04, u * 0.16, u * 0.38, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
 }
 
 function drawFighterCore(
@@ -4021,9 +5963,15 @@ function drawFighterCore(
     fighter.id === 'doom' ||
     fighter.id === 'magneto' ||
     fighter.id === 'batman' ||
-    fighter.id === 'green-lantern';
+    fighter.id === 'green-lantern' ||
+    fighter.id === 'bane' ||
+    fighter.id === 'doomsday' ||
+    fighter.id === 'wonder-woman';
 
   ctx.save();
+  if (anim && !silhouetteMode && anim.phaseAlpha !== undefined && anim.phaseAlpha < 0.99) {
+    ctx.globalAlpha = anim.phaseAlpha;
+  }
   if (anim) {
     const rootDx = anim.rootOffsetX_U * u;
     const rootDy = -anim.rootOffsetY_U * u;
@@ -4170,36 +6118,136 @@ function drawFighterCore(
   const frontElbow = polarStep(shoulderFront, fUpperRad, upperArmLen);
   const frontWrist = polarStep(frontElbow, fForeRad, forearmLen);
 
+  const skinSwatch = {
+    hex: anatomy.skinHex,
+    shadowHex: anatomy.skinShadowHex,
+    highlightHex: anatomy.skinHex,
+  };
+
   // Human Torch uses palette[0] (Supernova Flame Orange) across his entire engulfed body!
   const suitSwatch =
-    fighter.id === 'doom' ? fighter.palette[1] : fighter.palette[0];
+    fighter.id === 'doom'
+      ? fighter.palette[1]
+      : fighter.id === 'spider-man'
+        ? fighter.palette[1]
+        : fighter.palette[0];
+
+  const thighSwatch =
+    fighter.id === 'hulk' ||
+    fighter.id === 'doomsday' ||
+    fighter.id === 'bane' ||
+    fighter.id === 'aquaman'
+      ? fighter.palette[1]
+      : fighter.id === 'wonder-woman'
+        ? skinSwatch
+        : suitSwatch;
+
+  const calfSwatch =
+    fighter.id === 'hulk' ||
+    fighter.id === 'nightcrawler' ||
+    fighter.id === 'martian-manhunter'
+      ? fighter.palette[0]
+      : fighter.id === 'spider-man' || fighter.id === 'wonder-woman'
+        ? fighter.palette[0]
+        : fighter.id === 'superman' ||
+            fighter.id === 'supergirl' ||
+            fighter.id === 'cyclops' ||
+            fighter.id === 'batman' ||
+            fighter.id === 'flash' ||
+            fighter.id === 'vision' ||
+            fighter.id === 'wolverine' ||
+            fighter.id === 'doomsday' ||
+            fighter.id === 'bane' ||
+            fighter.id === 'aquaman'
+          ? fighter.palette[1]
+          : suitSwatch;
 
   const bootSwatch =
-    fighter.id === 'superman' ||
-    fighter.id === 'supergirl' ||
-    fighter.id === 'cyclops' ||
-    fighter.id === 'batman' ||
-    fighter.id === 'flash'
-      ? fighter.palette[1]
-      : fighter.id === 'torch' || fighter.id === 'magneto'
+    fighter.id === 'nightcrawler'
+      ? fighter.palette[2]
+      : fighter.id === 'hulk' ||
+          fighter.id === 'spider-man' ||
+          fighter.id === 'bane' ||
+          fighter.id === 'wonder-woman'
         ? fighter.palette[0]
+        : fighter.id === 'superman' ||
+            fighter.id === 'supergirl' ||
+            fighter.id === 'cyclops' ||
+            fighter.id === 'batman' ||
+            fighter.id === 'flash' ||
+            fighter.id === 'vision' ||
+            fighter.id === 'wolverine' ||
+            fighter.id === 'doomsday' ||
+            fighter.id === 'martian-manhunter' ||
+            fighter.id === 'aquaman'
+          ? fighter.palette[1]
+          : fighter.id === 'torch' || fighter.id === 'magneto'
+            ? fighter.palette[0]
+            : suitSwatch;
+
+  const upperArmSwatch =
+    fighter.id === 'bane' || fighter.id === 'wonder-woman'
+      ? skinSwatch
+      : fighter.id === 'green-lantern' || fighter.id === 'spider-man'
+        ? fighter.palette[1]
         : suitSwatch;
 
   const gauntletSwatch =
-    fighter.id === 'cyclops' ||
-    fighter.id === 'green-lantern' ||
-    fighter.id === 'batman'
-      ? fighter.palette[1]
-      : fighter.id === 'torch' || fighter.id === 'magneto'
-        ? fighter.palette[0]
-        : suitSwatch;
+    fighter.id === 'nightcrawler'
+      ? fighter.palette[2]
+      : fighter.id === 'wonder-woman'
+        ? { hex: '#DCE6F2', shadowHex: '#7A8CA3', highlightHex: '#FFFFFF' }
+        : fighter.id === 'spider-man'
+          ? fighter.palette[0]
+          : fighter.id === 'cyclops' ||
+              fighter.id === 'green-lantern' ||
+              fighter.id === 'batman' ||
+              fighter.id === 'vision' ||
+              fighter.id === 'wolverine' ||
+              fighter.id === 'bane' ||
+              fighter.id === 'aquaman'
+            ? fighter.palette[1]
+            : fighter.id === 'torch' || fighter.id === 'magneto'
+              ? fighter.palette[0]
+              : suitSwatch;
+
+  const footVariant: 'standard' | 'bare-gamma' | 'two-toe-tabi' =
+    fighter.id === 'hulk'
+      ? 'bare-gamma'
+      : fighter.id === 'nightcrawler'
+        ? 'two-toe-tabi'
+        : 'standard';
 
   const lt = anatomy.limbThickness;
-  const armScale = 0.88 + (lt - 1) * 0.45;
+  const armScale = Math.min(1.18, 0.88 + (lt - 1) * 0.45);
   const activeBackHand = anim ? anim.backHandStyle : pose.backHandStyle;
   const activeFrontHand = anim ? anim.frontHandStyle : pose.frontHandStyle;
 
   drawBackAura(ctx, fighter, chest, u, timeSec, voidIntensity, silhouetteMode);
+  if (fighter.id === 'nightcrawler') {
+    drawNightcrawlerTail(
+      ctx,
+      pelvis,
+      u,
+      timeSec,
+      fighter.palette[0].hex,
+      fighter.palette[0].shadowHex,
+      fighter.palette[0].highlightHex,
+      inkOuter,
+    );
+  }
+  if (fighter.id === 'bane') {
+    drawBaneVenomBackRig(
+      ctx,
+      shoulderBack,
+      neck,
+      frontElbow,
+      frontWrist,
+      u,
+      timeSec,
+      inkOuter,
+    );
+  }
   drawRealisticCapeLayer(
     ctx,
     fighter,
@@ -4218,8 +6266,8 @@ function drawFighterCore(
     ctx,
     shoulderBack,
     u * 0.033 * armScale,
-    suitSwatch.shadowHex,
-    suitSwatch.hex,
+    upperArmSwatch.shadowHex,
+    upperArmSwatch.hex,
     inkOuter,
   );
   drawAnatomicalLimb(ctx, {
@@ -4228,9 +6276,9 @@ function drawFighterCore(
     r0: u * 0.032 * armScale,
     r1: u * 0.024 * armScale,
     kind: 'upper-arm',
-    baseColor: suitSwatch.shadowHex,
+    baseColor: upperArmSwatch.shadowHex,
     shadowColor: INK_BLACK,
-    highlightColor: suitSwatch.hex,
+    highlightColor: upperArmSwatch.hex,
     rimColor: theme.rimColor,
     rimAlpha: theme.rimAlpha * 0.5,
     isMetallic: isMetallicSuit,
@@ -4272,6 +6320,8 @@ function drawFighterCore(
       gauntletSwatch.shadowHex,
       inkOuter,
     );
+  } else if (fighter.id === 'wonder-woman') {
+    drawBraceletOfSubmission(ctx, backElbow, backWrist, u, inkOuter);
   }
   drawArticulatedHand(
     ctx,
@@ -4286,14 +6336,15 @@ function drawFighterCore(
     inkOuter,
     isFlameFighter,
     armScale,
+    fighter.id === 'nightcrawler',
   );
 
   drawJointSocketCap(
     ctx,
     backHip,
     u * 0.052 * lt,
-    suitSwatch.shadowHex,
-    suitSwatch.hex,
+    thighSwatch.shadowHex,
+    thighSwatch.hex,
     inkOuter,
   );
   drawAnatomicalLimb(ctx, {
@@ -4302,9 +6353,9 @@ function drawFighterCore(
     r0: u * 0.053 * lt,
     r1: u * 0.037 * lt,
     kind: 'thigh',
-    baseColor: suitSwatch.hex,
-    shadowColor: suitSwatch.shadowHex,
-    highlightColor: suitSwatch.highlightHex,
+    baseColor: thighSwatch.hex,
+    shadowColor: thighSwatch.shadowHex,
+    highlightColor: thighSwatch.highlightHex,
     rimColor: theme.rimColor,
     rimAlpha: theme.rimAlpha * 0.6,
     isMetallic: isMetallicSuit,
@@ -4318,9 +6369,9 @@ function drawFighterCore(
     r0: u * 0.039 * lt,
     r1: u * 0.026 * lt,
     kind: 'calf',
-    baseColor: bootSwatch.hex,
-    shadowColor: bootSwatch.shadowHex,
-    highlightColor: bootSwatch.highlightHex,
+    baseColor: calfSwatch.hex,
+    shadowColor: calfSwatch.shadowHex,
+    highlightColor: calfSwatch.highlightHex,
     rimColor: theme.rimColor,
     rimAlpha: theme.rimAlpha * 0.65,
     isMetallic: isMetallicSuit,
@@ -4341,6 +6392,19 @@ function drawFighterCore(
     legMode !== 'fk-free' &&
     frontAnkle.y >= -u * 0.046;
 
+  if (fighter.id === 'hulk' || fighter.id === 'doomsday') {
+    drawTatteredKneeShreds(
+      ctx,
+      backKnee,
+      backAnkle,
+      u,
+      thighSwatch.hex,
+      thighSwatch.shadowHex,
+      inkOuter,
+    );
+  } else if (fighter.id === 'wolverine') {
+    drawWolverineBootWingCuff(ctx, backKnee, backAnkle, u, inkOuter);
+  }
   drawKneeCap(
     ctx,
     backKnee,
@@ -4369,17 +6433,18 @@ function drawFighterCore(
     bootSwatch.hex,
     bootSwatch.shadowHex,
     bootSwatch.highlightHex,
-    fighter.palette[2].hex,
+    fighter.id === 'nightcrawler' ? fighter.palette[1].hex : fighter.palette[2].hex,
     isArmoredFighter,
     inkOuter,
+    footVariant,
   );
 
   drawJointSocketCap(
     ctx,
     frontHip,
     u * 0.055 * lt,
-    suitSwatch.hex,
-    suitSwatch.highlightHex,
+    thighSwatch.hex,
+    thighSwatch.highlightHex,
     inkOuter,
   );
   drawAnatomicalLimb(ctx, {
@@ -4388,9 +6453,9 @@ function drawFighterCore(
     r0: u * 0.056 * lt,
     r1: u * 0.039 * lt,
     kind: 'thigh',
-    baseColor: suitSwatch.hex,
-    shadowColor: suitSwatch.shadowHex,
-    highlightColor: suitSwatch.highlightHex,
+    baseColor: thighSwatch.hex,
+    shadowColor: thighSwatch.shadowHex,
+    highlightColor: thighSwatch.highlightHex,
     rimColor: theme.rimColor,
     rimAlpha: theme.rimAlpha,
     isMetallic: isMetallicSuit,
@@ -4404,9 +6469,9 @@ function drawFighterCore(
     r0: u * 0.041 * lt,
     r1: u * 0.028 * lt,
     kind: 'calf',
-    baseColor: bootSwatch.hex,
-    shadowColor: bootSwatch.shadowHex,
-    highlightColor: bootSwatch.highlightHex,
+    baseColor: calfSwatch.hex,
+    shadowColor: calfSwatch.shadowHex,
+    highlightColor: calfSwatch.highlightHex,
     rimColor: theme.rimColor,
     rimAlpha: theme.rimAlpha,
     isMetallic: isMetallicSuit,
@@ -4415,6 +6480,38 @@ function drawFighterCore(
     inkWidth: inkOuter,
     openStartCap: true,
   });
+  if (fighter.id === 'aquaman') {
+    drawAtlanteanLimbFin(
+      ctx,
+      frontKnee,
+      frontAnkle,
+      u,
+      fighter.palette[1].highlightHex,
+      inkOuter,
+    );
+  } else if (fighter.id === 'hulk' || fighter.id === 'doomsday') {
+    drawTatteredKneeShreds(
+      ctx,
+      frontKnee,
+      frontAnkle,
+      u,
+      thighSwatch.hex,
+      thighSwatch.shadowHex,
+      inkOuter,
+    );
+  } else if (fighter.id === 'wolverine') {
+    drawWolverineBootWingCuff(ctx, frontKnee, frontAnkle, u, inkOuter);
+  } else if (fighter.id === 'wonder-woman') {
+    // Vertical Golden Olympian Trim Stripe down Wonder Woman's Crimson Gladiator Greave!
+    ctx.save();
+    ctx.strokeStyle = fighter.palette[2].hex;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(frontKnee.x + u * 0.006, frontKnee.y + u * 0.015);
+    ctx.lineTo(frontAnkle.x + u * 0.006, frontAnkle.y - u * 0.015);
+    ctx.stroke();
+    ctx.restore();
+  }
   drawKneeCap(
     ctx,
     frontKnee,
@@ -4424,6 +6521,9 @@ function drawFighterCore(
     isArmoredFighter,
     inkOuter,
   );
+  if (fighter.id === 'doomsday') {
+    drawDoomsdayBoneSpurCluster(ctx, frontKnee, 1.15, u, 0.72, inkOuter);
+  }
   drawJointSocketCap(
     ctx,
     frontAnkle,
@@ -4443,9 +6543,10 @@ function drawFighterCore(
     bootSwatch.hex,
     bootSwatch.shadowHex,
     bootSwatch.highlightHex,
-    fighter.palette[2].hex,
+    fighter.id === 'nightcrawler' ? fighter.palette[1].hex : fighter.palette[2].hex,
     isArmoredFighter,
     inkOuter,
+    footVariant,
   );
   lastRenderedMaxBootSpanU = Math.max(backBootSpanU, frontBootSpanU);
 
@@ -4473,8 +6574,7 @@ function drawFighterCore(
     anim?.headTiltDeg,
   );
 
-  const frontUpperSwatch =
-    fighter.id === 'green-lantern' ? fighter.palette[1] : suitSwatch;
+  const frontUpperSwatch = upperArmSwatch;
 
   drawJointSocketCap(
     ctx,
@@ -4525,6 +6625,9 @@ function drawFighterCore(
     inkWidth: inkOverlap,
     openStartCap: true,
   });
+  if (fighter.id === 'spider-man') {
+    drawSpiderUnderarmWebWings(ctx, chest, shoulderFront, frontElbow, u);
+  }
   if (fighter.id === 'batman') {
     drawBatmanForearmFins(
       ctx,
@@ -4532,6 +6635,28 @@ function drawFighterCore(
       frontWrist,
       u,
       gauntletSwatch.hex,
+      inkOuter,
+    );
+  } else if (fighter.id === 'doomsday') {
+    drawDoomsdayBoneSpurCluster(ctx, frontElbow, -1.35, u, 0.76, inkOuter);
+  } else if (fighter.id === 'aquaman') {
+    drawAtlanteanLimbFin(
+      ctx,
+      frontElbow,
+      frontWrist,
+      u,
+      fighter.palette[1].highlightHex,
+      inkOuter,
+    );
+  } else if (fighter.id === 'wonder-woman') {
+    drawBraceletOfSubmission(ctx, frontElbow, frontWrist, u, inkOuter);
+  } else if (fighter.id === 'bane') {
+    drawBaneWristInjectorAndVeins(
+      ctx,
+      shoulderFront,
+      frontElbow,
+      frontWrist,
+      u,
       inkOuter,
     );
   }
@@ -4548,6 +6673,7 @@ function drawFighterCore(
     inkOuter,
     isFlameFighter,
     armScale,
+    fighter.id === 'nightcrawler',
   );
 
   if (isFlameFighter && !silhouetteMode) {
@@ -4568,6 +6694,10 @@ function drawFighterCore(
       ],
       inkOuter,
     );
+  }
+
+  if (!silhouetteMode) {
+    ctx.globalAlpha = 1;
   }
 
   drawForegroundConstructsAndVfx(
@@ -4699,7 +6829,15 @@ export function computeFighterMuzzleAnchorScreen(
   };
 
   let localPt: Vec2;
-  if (anchorKind === 'visor-eyes') {
+  if (anchorKind === 'forehead-gem') {
+    const rot = degToRad(headTilt * 0.5);
+    const lx = headR * 0.64;
+    const ly = -headR * 0.44;
+    localPt = {
+      x: headCenter.x + lx * Math.cos(rot) - ly * Math.sin(rot),
+      y: headCenter.y + lx * Math.sin(rot) + ly * Math.cos(rot),
+    };
+  } else if (anchorKind === 'visor-eyes') {
     const rot = degToRad(headTilt * 0.5);
     const lx = fighter.id === 'cyclops' ? headR * 0.88 : headR * 0.68;
     const ly = fighter.id === 'cyclops' ? -headR * 0.135 : -headR * 0.15;

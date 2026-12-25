@@ -44,6 +44,11 @@ const QUICK_REVIEW_TAGS = [
 
 const RIVALRY_PRESETS: Array<{ label: string; p1: string; p2: string }> = [
   { label: 'Doom vs. Batman', p1: 'doom', p2: 'batman' },
+  { label: 'Hulk vs. Doomsday', p1: 'hulk', p2: 'doomsday' },
+  { label: 'Wolverine vs. Bane', p1: 'wolverine', p2: 'bane' },
+  { label: 'Vision vs. Martian Manhunter', p1: 'vision', p2: 'martian-manhunter' },
+  { label: 'Spider-Man vs. Wonder Woman', p1: 'spider-man', p2: 'wonder-woman' },
+  { label: 'Nightcrawler vs. Aquaman', p1: 'nightcrawler', p2: 'aquaman' },
   { label: 'Magneto vs. Superman', p1: 'magneto', p2: 'superman' },
   { label: 'Human Torch vs. The Flash', p1: 'torch', p2: 'flash' },
   { label: 'Sentry vs. Supergirl', p1: 'sentry', p2: 'supergirl' },
@@ -726,7 +731,7 @@ export function CharacterGallery(): React.JSX.Element {
             className={`arcade-btn is-marvel ${viewMode === 'marvel' ? 'is-active' : ''}`}
             onClick={() => setViewMode('marvel')}
           >
-            Team Marvel (5)
+            Team Marvel ({getFightersByTeam('marvel').length})
           </button>
           <button
             type="button"
@@ -734,7 +739,7 @@ export function CharacterGallery(): React.JSX.Element {
             className={`arcade-btn is-dc ${viewMode === 'dc' ? 'is-active' : ''}`}
             onClick={() => setViewMode('dc')}
           >
-            Team DC (5)
+            Team DC ({getFightersByTeam('dc').length})
           </button>
           <button
             type="button"

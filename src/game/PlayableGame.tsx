@@ -71,8 +71,8 @@ function buildArcadeLadder(
   p1Id: string,
   p1PartnerId?: string,
 ): LadderMatchSpec[] {
-  const bossId = p1Id === 'doom' ? 'magneto' : 'doom';
-  const defaultBossPartner = bossId === 'doom' ? 'magneto' : 'sentry';
+  const bossId = p1Id === 'doom' ? 'doomsday' : 'doom';
+  const defaultBossPartner = bossId === 'doom' ? 'doomsday' : 'magneto';
   const bossPartner =
     defaultBossPartner !== p1Id && defaultBossPartner !== p1PartnerId
       ? defaultBossPartner
@@ -82,13 +82,20 @@ function buildArcadeLadder(
   const pool = ROSTER.map((f) => f.id).filter(
     (id) => id !== p1Id && id !== p1PartnerId && id !== bossId,
   );
+  const pickFoe = (preferred: string, fallbackIdx: number) =>
+    preferred !== p1Id &&
+    preferred !== p1PartnerId &&
+    preferred !== bossId &&
+    preferred !== bossPartner
+      ? preferred
+      : (pool[fallbackIdx] ?? 'batman');
 
   return [
     {
       stageIndex: 0,
       title: 'MATCH 1/4 // VANGUARD SCOUT',
-      foeId: pool[0] ?? 'batman',
-      foePartnerId: pool[1] ?? 'flash',
+      foeId: pickFoe('spider-man', 0),
+      foePartnerId: pickFoe('batman', 1),
       stageId: 'metropolis-rooftop',
       aiTier: 'casual',
       isBoss: false,
@@ -96,17 +103,17 @@ function buildArcadeLadder(
     {
       stageIndex: 1,
       title: 'MATCH 2/4 // MULTIVERSE RIVAL',
-      foeId: pool[3] ?? 'supergirl',
-      foePartnerId: pool[4] ?? 'green-lantern',
+      foeId: pickFoe('wolverine', 3),
+      foePartnerId: pickFoe('wonder-woman', 4),
       stageId: 'xmansion-rift',
       aiTier: 'hero',
       isBoss: false,
     },
     {
       stageIndex: 2,
-      title: 'MATCH 3/4 // COSMIC GUARDIAN',
-      foeId: pool[2] ?? 'superman',
-      foePartnerId: pool[5] ?? 'sentry',
+      title: 'MATCH 3/4 // APEX TITANS',
+      foeId: pickFoe('hulk', 2),
+      foePartnerId: pickFoe('superman', 5),
       stageId: 'emerald-citadel-oa',
       aiTier: 'hero',
       isBoss: false,
@@ -1251,7 +1258,7 @@ export function PlayableGame({
           />
           <div className="playable-title-overlay">
             <span className="stage-badge">
-              STAGE 4 // FULL PLAYABLE ARCADE EDITION (10 FIGHTERS • 4 ARENAS)
+              STAGE 4 // WAVE 2 ARCADE EDITION ({ROSTER.length} FIGHTERS • 4 ARENAS)
             </span>
             <h1 className="attract-mega-logo">
               DOOMSDAY COLLISION
@@ -1515,10 +1522,12 @@ export function PlayableGame({
             </div>
           </div>
 
-          {/* MARVEL 5 vs DC 5 SPLIT GRID */}
+          {/* MARVEL 10 vs DC 10 SPLIT GRID */}
           <div className="marvel-dc-split-select">
             <div className="team-wing-box is-marvel">
-              <div className="wing-header marvel">TEAM MARVEL (5)</div>
+              <div className="wing-header marvel">
+                TEAM MARVEL ({marvelFighters.length})
+              </div>
               <div className="wing-cards-row">
                 {marvelFighters.map((f) => {
                   const isP1 = f.id === p1Id;
@@ -1553,7 +1562,9 @@ export function PlayableGame({
             </div>
 
             <div className="team-wing-box is-dc">
-              <div className="wing-header dc">TEAM DC (5)</div>
+              <div className="wing-header dc">
+                TEAM DC ({dcFighters.length})
+              </div>
               <div className="wing-cards-row">
                 {dcFighters.map((f) => {
                   const isP1 = f.id === p1Id;

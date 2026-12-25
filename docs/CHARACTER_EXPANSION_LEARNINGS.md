@@ -63,23 +63,23 @@ Because **DOOMSDAY COLLISION** uses **100% procedural Canvas 2D vector rigging +
 - **Maximum Achievable Catalog in One Static Build:** **40 to 56 playable fighters** (matching *Marvel vs. Capcom 2*'s legendary 56-fighter scale!) inside a `< 900 KB` gzipped single-page app that loads in `< 1 second` on GitHub Pages.
 - **Optimal Studio Quality Cadence:** Expand in **balanced waves of 8 to 10 fighters per build sprint** (5 Marvel + 5 DC) so every hero gets bespoke anatomy/props (tails, ankle wings, oversized gamma physique, density-phasing shaders, weapons) rather than generic palette swaps.
 
-### Recommended Wave 2 Expansion (+10 Fighters → 20-Fighter Roster)
+### Wave 2 Expansion — COMPLETED (+10 Fighters → 20-Fighter Active Roster)
 
-Built directly around your top Marvel picks paired with iconic DC archetype rivals:
+Shipped and verified across all 190 silhouette pairs and 360 animation states:
 
-| # | Team | Fighter | Archetype & Bespoke Rig / VFX Architecture |
+| # | Team | Fighter | Shipped Archetype & Bespoke Rig / VFX Architecture |
 |---|---|---|---|
-| 11 | **Marvel** | **Nightcrawler** (*Kurt Wagner*) | **Acrobatic BAMF! Teleporter / Dual-Sabre Agile Mixup:** Prehensile spade-tipped tail bone (`2-segment spring chain`), two-toed acrobat boots, indigo velvet shadow skin, sulfur-purple *BAMF!* smoke cloud cross-up teleports (`Special 1/2/3`), and *Brimstone Blitz* multi-angle teleport flurry (`Lv.3`). |
-| 12 | **Marvel** | **Hulk** (*Bruce Banner*) | **Gamma Behemoth / Super-Armor Brawler:** Custom `1.25x` heavyweight scale, massive traps (`shoulderWidth: 1.40`, capped `armScale: 1.20`), bare shin-aligned gamma feet, 1-hit Super Armor on *Gamma Charge*, *Thunderclap* shockwave cone, *Seismic Slam* ground wave, and *Worldbreaker Meteor* (`Lv.3`). |
-| 13 | **Marvel** | **Vision** (*Synthezoid Avenger*) | **Intangibility Phaser / Solar Gem Zoner:** Seamless crimson/emerald synthezoid cowl-collar seal, flowing golden solar cape, `'forehead-gem'` muzzle anchor for *Solar Jewel Beam*, translucent `globalAlpha` *Density Phase* projectile-pass/counter, *Ultra-Dense Drop* overhead slam, and *Synthezoid Singularity* (`Lv.3`). |
-| 14 | **Marvel** | **Namor** (*The Sub-Mariner*) | **Atlantean Trident Footsies / Aerial-Aquatic Rushdown:** Classic winged ankles (`drawAnkleWings` in local ankle space!), golden Atlantean trident prop extending `5M/5H` poke normals,winged-flight air dash, *Imperius Trident Surge*, *Tidal Geyser* launcher, and *Wrath of Talokan / Atlantis* deluge (`Lv.3`). |
-| 15 | **Marvel** | **Wolverine** *(or **Spider-Man**)* | **Berserker Claw Rushdown (or Web-Swing Aerialist):** Forearm-locked triple Adamantium claw arcs (`0.00px` knuckle lock), low feral crouch silhouette, *Berserker Barrage*, *Tornado Claw* anti-air, *Drill Claw* air dive, and *Weapon X Fatal Claw* (`Lv.3`). |
-| 16 | **DC** | **Deathstroke** *(or **Nightwing**)* | **Tactical Blade & Staff Counterpart to Nightcrawler:** Split orange/navy terminator mask, promethium broadsword slash arcs, grappling line cross-up, and *Terminator Protocol* (`Lv.3`). |
-| 17 | **DC** | **Doomsday** *(or **Bane**)* | **Kryptonian Apex Monster Foil to Hulk:** Jagged bone-spur protrusions on shoulders/knuckles/knees, `1.26x` titan frame, armored charge, ground-shatter spikes, and *Extinction Doomsday* (`Lv.3`). |
-| 18 | **DC** | **Martian Manhunter** (*J'onn J'onzz*) | **Telepathic Phaser & Shape-Shift Foil to Vision:** High-collared Martian cloak, crimson Martian vision (`'visor-eyes'`), phase-shift counter, elongated heavy morph strike, and *Mind of Mars* (`Lv.3`). |
-| 19 | **DC** | **Aquaman** (*Arthur Curry*) | **King of Atlantis Foil to Namor:** Scaled gold/emerald armor, five-pronged Poseidon Trident pokes, hard-water crest wave projectile, leaping trident impale, and *Maelstrom of the Seven Seas* (`Lv.3`). |
-| 20 | **DC** | **Wonder Woman** (*Diana of Themyscira*) | **Mythic Sword, Shield & Golden Lasso All-Rounder:** Eagle cuirass, Aegis shield bash/parry (`Special 2`), *Lasso of Truth* mid-screen restand pull (`Special 1`), * Bracelets of Submission* beam deflect, and *Goddess of Truth* (`Lv.3`). |
+| 11 | **Marvel** | **Nightcrawler** (*Kurt Wagner*) | **Acrobatic BAMF! Teleporter:** Prehensile spade-tipped tail, two-toed acrobat tabi boots, swashbuckler cutlass sabre, sulfur-violet *BAMF!* smoke clouds, and *Brimstone Blitz* (`Lv.3`). |
+| 12 | **Marvel** | **Hulk** (*Bruce Banner*) | **Gamma Super-Armor Behemoth:** `1.24x` heavyweight scale, massive trapezius mound, bare shin-aligned gamma feet (`<= 0.152u`), 1-hit Super Armor *Gamma Charge*, *Gamma Thunderclap*, and *Worldbreaker Meteor* (`Lv.3`). |
+| 13 | **Marvel** | **Vision** (*Synthezoid Avenger*) | **Density Phaser / Solar Zoner:** Seamless crimson/emerald synthezoid cowl, flared golden solar collar & cape, `'forehead-gem'` muzzle lock (`0.00px` drift) for *Solar Jewel Beam*, translucent `0.46` *Density Phase*, and *Synthezoid Singularity* (`Lv.3`). |
+| 14 | **Marvel** | **Wolverine** (*Logan*) | **Berserker Claw Rushdown:** Compact `0.90x` feral crouch, wide flared black cowl wings, dual forearm-locked triple Adamantium claws, *Berserker Barrage!*, *Tornado Claw*, *Drill Claw*, and *Weapon X Fatal Claw* (`Lv.3`). |
+| 15 | **Marvel** | **Spider-Man** (*Peter Parker*) | **Web-Swing Aerialist:** Ultra-low `26px` McFarlane spider-perch, expressive white lenses, *Spider-Sense* tingle bolts, wrist-tethered *Web Ball*, *Spider-Sting*, *Web-Swing Divekick*, and *Maximum Spider* (`Lv.3`). |
+| 16 | **DC** | **Doomsday** (*The Ultimate*) | **Kryptonian Extinction Titan:** `1.26x` rearing apex monster, jagged ivory bone-spurs on brow/chin/shoulders/elbows/knees, 1-hit Super Armor *Extinction Stampede*, *Krypton Bone Shatter*, and *Doomsday Extinction* (`Lv.3`). |
+| 17 | **DC** | **Bane** (*Peña Duro Tactician*) | **Venom Grappler Powerhouse:** `1.20x` Santa Prisca wrestler guard, luchador mask, dorsal Venom pump pack + neon-green cranial/forearm hoses, 1-hit Super Armor *Venom Surge Lariat*, and *Knightfall Overdrive* (`Lv.3`). |
+| 18 | **DC** | **Martian Manhunter** (*J'onn J'onzz*) | **Telepathic Shape-Shift Phaser:** Elongated Martian brow dome, standing Watchtower collar cloak, meditative knee-up hover, `'visor-eyes'` *Martian Vision*, translucent *Martian Phase Shift*, and *Mind of Mars* (`Lv.3`). |
+| 19 | **DC** | **Aquaman** (*Arthur Curry*) | **Atlantean Trident Footsies:** Full-length 5-pronged golden *Trident of Atlan*, finned emerald greaves/gauntlets, *Tidal Crest Wave*, *Imperius Trident Surge*, and *Wrath of the Seven Seas* (`Lv.3`). |
+| 20 | **DC** | **Wonder Woman** (*Diana of Themyscira*) | **Mythic Amazon All-Rounder:** Round bronze-gold Aegis shield on guard arm, Athena Gladius sword, glowing *Lasso of Truth* snare, 1-hit Super Armor *Aegis Shield Charge*, and *Goddess of Truth* (`Lv.3`). |
 
 ### Waves 3 & 4 Roadmap (20 → 32 → 44 Fighters)
-- **Wave 3 (Mutants, Magic & Cosmic — +12):** *Marvel:* **Spider-Man, Storm, Thor, Scarlet Witch, Iron Man, Venom** vs. *DC:* **Zatanna, Shazam, Black Adam, Sinestro, Cyborg, Hawkgirl**.
-- **Wave 4 (Legends & Secret Bosses — +12):** *Marvel:* **Captain America, Deadpool, Silver Surfer, Gambit, Ghost Rider, Thanos** vs. *DC:* **Raven, Blue Beetle, Doctor Fate, Lobo, Reverse-Flash, Darkseid**.
+- **Wave 3 (Mutants, Atlanteans, Magic & Tactical — +12):** *Marvel:* **Namor, Storm, Thor, Scarlet Witch, Iron Man, Venom** vs. *DC:* **Deathstroke, Nightwing, Zatanna, Shazam, Black Adam, Sinestro**.
+- **Wave 4 (Legends & Secret Bosses — +12):** *Marvel:* **Captain America, Deadpool, Silver Surfer, Gambit, Ghost Rider, Thanos** vs. *DC:* **Cyborg, Hawkgirl, Raven, Doctor Fate, Reverse-Flash, Darkseid**.

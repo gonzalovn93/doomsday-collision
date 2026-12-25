@@ -870,10 +870,12 @@ export function StoryboardStageStudio(): React.JSX.Element {
             </div>
           </div>
 
-          {/* MARVEL (LEFT 5) VS DC (RIGHT 5) SPLIT SELECT GRID */}
+          {/* MARVEL (LEFT 10) VS DC (RIGHT 10) SPLIT SELECT GRID */}
           <div className="marvel-dc-split-select" data-testid="char-select-grid">
             <div className="team-wing-box is-marvel">
-              <div className="wing-header marvel">TEAM MARVEL (5)</div>
+              <div className="wing-header marvel">
+                TEAM MARVEL ({marvelFighters.length})
+              </div>
               <div className="wing-cards-row">
                 {marvelFighters.map((f) => {
                   const isP1 = f.id === p1Id;
@@ -908,7 +910,9 @@ export function StoryboardStageStudio(): React.JSX.Element {
             </div>
 
             <div className="team-wing-box is-dc">
-              <div className="wing-header dc">TEAM DC (5)</div>
+              <div className="wing-header dc">
+                TEAM DC ({dcFighters.length})
+              </div>
               <div className="wing-cards-row">
                 {dcFighters.map((f) => {
                   const isP1 = f.id === p1Id;

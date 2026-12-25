@@ -219,14 +219,14 @@ async function main() {
     await page.waitForSelector('[data-testid="beat-view-select"]');
 
     // =========================================================================
-    // BEAT 2: CHARACTER SELECT (MARVEL VS DC 5v5 SPLIT GRID + POP-INS)
+    // BEAT 2: CHARACTER SELECT (MARVEL VS DC 10v10 SPLIT GRID + POP-INS)
     // =========================================================================
     const selectFighterCount = await page
       .locator('[data-testid^="select-fighter-"]')
       .count();
-    if (selectFighterCount !== 10) {
+    if (selectFighterCount !== 20) {
       throw new Error(
-        `Expected 10 fighters in Marvel vs DC split select grid, found ${selectFighterCount}`,
+        `Expected 20 fighters in Marvel vs DC split select grid, found ${selectFighterCount}`,
       );
     }
 
@@ -280,7 +280,7 @@ async function main() {
     await page.click('[data-testid="select-fighter-batman"]');
     await page.waitForTimeout(100);
     console.log(
-      '[OK] Beat 2 (Marvel vs DC 5v5 Split Character Select & Dynamic Portrait Pop-Ins) verified',
+      '[OK] Beat 2 (Marvel vs DC 10v10 Split Character Select & Dynamic Portrait Pop-Ins) verified',
     );
 
     // Lock in & launch Beat 3 (VS Collision Splash)
@@ -406,10 +406,10 @@ async function main() {
 
     const superText = await page.textContent('[data-testid="super-cutin-overlay"]');
     const meterTextAfterSuper = await page.textContent('[data-testid="p1-hyper-meter"]');
-    if (
-      !superText?.includes('DOOMSDAY RIFT') ||
-      !meterTextAfterSuper?.includes('STOCK 0/3')
-    ) {
+    const drainedToZero =
+      meterTextAfterSuper?.includes('STOCK 0/3') ||
+      meterTextAfterSuper?.startsWith('0HYPER COMBO');
+    if (!superText?.includes('DOOMSDAY RIFT') || !drainedToZero) {
       throw new Error(
         `Level-3 Super Cut-In or 3-stock meter drain failed: super="${superText}", meter="${meterTextAfterSuper}"`,
       );

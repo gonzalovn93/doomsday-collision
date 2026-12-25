@@ -145,6 +145,7 @@ export interface CombatFighterRuntime {
   maxSuperUses: number;
   superCooldownFrames: number;
   aiSpecialCooldownFrames: number;
+  superArmorHitsLeft: number;
 }
 
 export type CombatAudioEvent =
@@ -304,6 +305,7 @@ function createFighterRuntime(
     maxSuperUses,
     superCooldownFrames: 0,
     aiSpecialCooldownFrames: 0,
+    superArmorHitsLeft: 0,
   };
 }
 
@@ -413,6 +415,7 @@ export function resetRoundForNextFight(state: CombatMatchState): void {
     f.special3UsesLeft = f.maxSpecial3Uses;
     f.superCooldownFrames = 0;
     f.aiSpecialCooldownFrames = 0;
+    f.superArmorHitsLeft = 0;
     if (f.partner) {
       f.partner.hp = 100;
       f.partner.redHp = 100;
@@ -426,9 +429,20 @@ function classifyProjectileSound(
   kind: ProjectileVfxKind,
 ): 'beam' | 'fire' | 'construct' | 'electric' | 'blade' {
   if (kind === 'beam' || kind === 'frost-cone') return 'beam';
-  if (kind === 'fireball' || kind === 'fire-vortex' || kind === 'nova-burst')
+  if (
+    kind === 'fireball' ||
+    kind === 'fire-vortex' ||
+    kind === 'nova-burst' ||
+    kind === 'bamf-smoke' ||
+    kind === 'gamma-wave' ||
+    kind === 'tidal-wave'
+  )
     return 'fire';
-  if (kind === 'construct-hammer' || kind === 'construct-turret')
+  if (
+    kind === 'construct-hammer' ||
+    kind === 'construct-turret' ||
+    kind === 'golden-lasso'
+  )
     return 'construct';
   if (kind === 'lightning-spear' || kind === 'magnetic-orb') return 'electric';
   return 'blade';
@@ -462,9 +476,42 @@ function startFighterMove(
   f.isLowAttack = Boolean(options.isLow);
   f.isOverheadAttack = Boolean(options.isOverhead);
   f.crouching = Boolean(options.isLow);
+  f.superArmorHitsLeft = 0;
 
-  // Small forward momentum on melee attacks
-  if (nextState === 'heavy_attack' || nextState === 'launcher') {
+  // Check Wave 2 Super-Armor Behemoth / Shield Rush Specials & Forward Lunge Momentum!
+  const spec = ROSTER_BY_ID[f.fighterId];
+  const moveId =
+    spec &&
+    (nextState === 'special_1'
+      ? spec.moveset.specials[0].id
+      : nextState === 'special_2'
+        ? spec.moveset.specials[1].id
+        : nextState === 'special_3'
+          ? spec.moveset.specials[2].id
+          : '');
+
+  if (
+    moveId === 'hulk-gamma-charge' ||
+    moveId === 'doomsday-extinction-stampede' ||
+    moveId === 'bane-venom-lariat' ||
+    moveId === 'ww-aegis-charge'
+  ) {
+    f.superArmorHitsLeft = 1;
+    f.vxU = f.facing * 0.044;
+  } else if (
+    moveId &&
+    (moveId.includes('barrage') ||
+      moveId.includes('drill') ||
+      moveId.includes('sabre-cross') ||
+      moveId.includes('trident-rush') ||
+      moveId.includes('web-swing') ||
+      moveId.includes('phase') ||
+      moveId.includes('dive') ||
+      moveId.includes('slam') ||
+      moveId.includes('leap'))
+  ) {
+    f.vxU = f.facing * 0.038;
+  } else if (nextState === 'heavy_attack' || nextState === 'launcher') {
     f.vxU = f.facing * 0.014;
   } else if (nextState === 'dash') {
     f.vxU = f.facing * 0.052;
@@ -758,13 +805,15 @@ function spawnProjectileFromFighter(
   if (!spec) return;
 
   const anchorHeightU =
-    spec.anchor === 'visor-eyes'
-      ? 0.76
-      : spec.anchor === 'mouth'
-        ? 0.71
-        : spec.anchor === 'self-body'
-          ? 0.46
-          : 0.58;
+    spec.anchor === 'forehead-gem'
+      ? 0.81
+      : spec.anchor === 'visor-eyes'
+        ? 0.76
+        : spec.anchor === 'mouth'
+          ? 0.71
+          : spec.anchor === 'self-body'
+            ? 0.46
+            : 0.58;
 
   match.projectiles.push({
     id: match.nextEntityId++,
@@ -937,6 +986,35 @@ function applyStrikeExchange(
       textHex: '#FFFFFF',
       ageFrames: 0,
       maxFrames: 28,
+    });
+    match.audioQueue.push({ type: 'block' });
+    return;
+  }
+
+  // 1-Hit Super Armor Absorption (Hulk Gamma Charge, Doomsday Extinction Stampede, Bane Venom Lariat, Wonder Woman Aegis Charge)
+  const defFd = getFighterStateFrameData(defender.fighterId, defender.stateId);
+  const inArmorWindow =
+    defender.superArmorHitsLeft > 0 &&
+    defFd.isAttack &&
+    defender.frameCursor < defFd.startupFrames + defFd.activeFrames &&
+    strike.damage < 2500;
+  if (inArmorWindow) {
+    defender.superArmorHitsLeft = 0;
+    const armorHpLoss = ((strike.damage * 0.45) / 4200) * 100;
+    defender.hp = Math.max(1, defender.hp - armorHpLoss);
+    defender.redHoldFrames = 44;
+    attacker.meter = Math.min(300, attacker.meter + 12);
+    defender.meter = Math.min(300, defender.meter + 16);
+    emitHitSparks(match, impactXU, impactYU, '#FFD43B', '#FFFFFF', true, 10);
+    match.splats.push({
+      id: match.nextEntityId++,
+      word: 'ARMOR!!',
+      xU: impactXU,
+      yU: impactYU + 0.16,
+      fillHex: '#FFD43B',
+      textHex: '#090B10',
+      ageFrames: 0,
+      maxFrames: 30,
     });
     match.audioQueue.push({ type: 'block' });
     return;
@@ -1453,6 +1531,7 @@ function stepSingleFighter(
     f.canCancel = false;
     f.isLowAttack = false;
     f.isOverheadAttack = false;
+    f.superArmorHitsLeft = 0;
   }
 
   // Update Cape Spring
@@ -1708,13 +1787,15 @@ export function stepCombatMatch(
     const owner = pr.ownerSide === 'p1' ? match.p1 : match.p2;
     if (pr.followAnchor && owner.fighterId === pr.fighterId) {
       const hAnchor =
-        pr.anchor === 'visor-eyes'
-          ? 0.76
-          : pr.anchor === 'mouth'
-            ? 0.71
-            : pr.anchor === 'self-body'
-              ? 0.46
-              : 0.58;
+        pr.anchor === 'forehead-gem'
+          ? 0.81
+          : pr.anchor === 'visor-eyes'
+            ? 0.76
+            : pr.anchor === 'mouth'
+              ? 0.71
+              : pr.anchor === 'self-body'
+                ? 0.46
+                : 0.58;
       pr.xU = owner.xU + owner.facing * 0.16;
       pr.yU = owner.yU + hAnchor;
       pr.facing = owner.facing;

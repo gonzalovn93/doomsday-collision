@@ -262,6 +262,16 @@ async function main() {
     await page.waitForSelector('[data-testid="playable-select-screen"]');
     await page.waitForSelector('[data-testid="arena-photo-deck"]');
 
+    // Verify all 20 fighters appear in Marvel 10 vs DC 10 Character Select grid!
+    const playableRosterCount = await page
+      .locator('[data-testid^="playable-pick-"]')
+      .count();
+    if (playableRosterCount !== 20) {
+      throw new Error(
+        `Expected 20 playable fighters on Stage 4 Character Select, found ${playableRosterCount}`,
+      );
+    }
+
     // Verify all 4 bottom Arena Photo Preview Cards render rich stage artwork & zero-resize selection!
     const arenaCanvasCount = await page
       .locator('[data-testid^="arena-photo-canvas-"]')

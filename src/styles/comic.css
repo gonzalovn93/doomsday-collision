@@ -1155,9 +1155,9 @@ select {
 }
 
 .select-cell-btn {
-  height: 64px;
-  min-height: 64px;
-  padding: 7px 6px;
+  height: 52px;
+  min-height: 52px;
+  padding: 5px 6px;
   background: #1d253b;
   color: #f4f7ff;
   border: 2.5px solid #090b10;
@@ -1168,6 +1168,7 @@ select {
   justify-content: space-between;
   text-align: left;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .select-cell-btn.is-p1 {
@@ -2087,9 +2088,27 @@ select {
 }
 
 .motion-roster-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.motion-roster-pills .arcade-btn.is-small {
+  height: 34px;
+  min-height: 34px;
+  padding: 3px 5px;
+  font-size: 0.69rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  line-height: 24px;
+}
+
+@media (max-width: 1120px) {
+  .motion-roster-pills {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
 .motion-telemetry-fixed {

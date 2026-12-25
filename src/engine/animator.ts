@@ -64,6 +64,9 @@ export interface AnimatedPoseSample {
   muzzleAnchor: ProjectileAnchorKind | 'none';
   showConstructRailgun: boolean;
   forceVoidForm: boolean;
+  phaseAlpha?: number;
+  bamfWarpAlpha?: number;
+  bamfDepartureOffsetX_U?: number;
 }
 
 export interface ActiveProjectileInstance {
@@ -154,6 +157,27 @@ function clampThigh(deg: number): number {
 
 function clampKnee(deg: number): number {
   return Math.max(4, Math.min(124, deg));
+}
+
+function resolveSignatureFrontHand(
+  fighter: FighterSpec,
+  fallback: IdlePosePreset['frontHandStyle'] = 'fist',
+): IdlePosePreset['frontHandStyle'] {
+  if (fighter.id === 'wolverine') return 'adamantium-claws';
+  if (fighter.id === 'nightcrawler') return 'sabre-grip';
+  if (fighter.id === 'aquaman') return 'trident-grip';
+  if (fighter.id === 'wonder-woman') return 'sword-grip';
+  if (fighter.id === 'spider-man' && fallback !== 'fist') return 'web-thwip';
+  return fallback;
+}
+
+function resolveSignatureBackHand(
+  fighter: FighterSpec,
+  fallback: IdlePosePreset['backHandStyle'] = 'fist',
+): IdlePosePreset['backHandStyle'] {
+  if (fighter.id === 'wolverine') return 'adamantium-claws';
+  if (fighter.id === 'wonder-woman') return 'shield-brace';
+  return fallback;
 }
 
 interface TargetJointKey {
@@ -317,6 +341,9 @@ export function sampleFighterAnimation(
   let muzzleAnchor: ProjectileAnchorKind | 'none' = 'none';
   let showConstructRailgun = false;
   let forceVoidForm = false;
+  let phaseAlpha = 1.0;
+  let bamfWarpAlpha = 0;
+  let bamfDepartureOffsetX_U = 0;
   let capeImpulseX = 0;
   let capeImpulseY = 0;
 
@@ -369,6 +396,15 @@ export function sampleFighterAnimation(
     cur = blendBiomechanicalKey(idleKey, dashTarget, burst);
     capeImpulseX = 0.34 * burst;
     capeImpulseY = -0.14 * burst;
+    if (fighter.id === 'nightcrawler' && frameIndex >= 2 && frameIndex <= total - 3) {
+      const vanish = Math.min(
+        1,
+        Math.sin(((frameIndex - 2) / Math.max(1, total - 5)) * Math.PI) * 1.45,
+      );
+      phaseAlpha = Math.max(0.03, 1 - vanish * 0.97);
+      bamfWarpAlpha = Math.min(1, 0.35 + vanish * 0.75);
+      bamfDepartureOffsetX_U = -0.36 * vanish;
+    }
   } else if (stateId === 'backdash') {
     legMode = 'fk-free';
     const hop = Math.sin(normT * Math.PI);
@@ -391,6 +427,22 @@ export function sampleFighterAnimation(
     cur = blendBiomechanicalKey(idleKey, backTarget, hop);
     capeImpulseX = -0.22 * hop;
     capeImpulseY = -0.12 * hop;
+    if (fighter.id === 'nightcrawler' && frameIndex >= 1 && frameIndex <= total - 3) {
+      const vanish = Math.min(
+        1,
+        Math.sin(((frameIndex - 1) / Math.max(1, total - 4)) * Math.PI) * 1.45,
+      );
+      phaseAlpha = Math.max(0.03, 1 - vanish * 0.97);
+      bamfWarpAlpha = Math.min(1, 0.35 + vanish * 0.75);
+      bamfDepartureOffsetX_U = 0.32 * vanish;
+    }
+    if (
+      (fighter.id === 'vision' || fighter.id === 'martian-manhunter') &&
+      frameIndex >= 1 &&
+      frameIndex <= 12
+    ) {
+      phaseAlpha = 0.44;
+    }
   } else if (stateId === 'jump') {
     if (frameIndex < 4) {
       const crouchKey = makeTargetKey(idleKey, {
@@ -460,8 +512,8 @@ export function sampleFighterAnimation(
       sqX: 1.02,
       sqY: 0.98,
     });
-    frontHandStyle = 'fist';
-    backHandStyle = 'fist';
+    frontHandStyle = resolveSignatureFrontHand(fighter, 'fist');
+    backHandStyle = resolveSignatureBackHand(fighter, 'fist');
   } else if (stateId === 'hitstun') {
     const snap =
       frameIndex < 5
@@ -531,12 +583,17 @@ export function sampleFighterAnimation(
       fShin: 12,
       rootY: fighter.anatomy.hoverBasePx > 0.5 ? 0.06 + pulse * 0.025 : 0,
     });
-    frontHandStyle =
-      fighter.id === 'doom' || fighter.id === 'magneto'
+    frontHandStyle = resolveSignatureFrontHand(
+      fighter,
+      fighter.id === 'doom' || fighter.id === 'magneto' || fighter.id === 'doomsday'
         ? 'claw'
         : fighter.id === 'green-lantern'
           ? 'ring-thrust'
-          : 'fist';
+          : fighter.id === 'spider-man'
+            ? 'web-thwip'
+            : 'fist',
+    );
+    backHandStyle = resolveSignatureBackHand(fighter, base.backHandStyle);
     capeImpulseX = 0.24 + pulse * 0.08;
     capeImpulseY = -0.14;
   } else {
@@ -589,7 +646,11 @@ export function sampleFighterAnimation(
 
     if (stateId === 'light_attack') {
       slashKind = 'light';
-      frontHandStyle = fighter.id === 'doom' ? 'open' : 'fist';
+      frontHandStyle = resolveSignatureFrontHand(
+        fighter,
+        fighter.id === 'doom' || fighter.id === 'vision' ? 'open' : 'fist',
+      );
+      backHandStyle = resolveSignatureBackHand(fighter, base.backHandStyle);
       windup = makeTargetKey(idleKey, {
         torso: -4,
         fUp: 8,
@@ -609,6 +670,8 @@ export function sampleFighterAnimation(
       });
     } else if (stateId === 'heavy_attack') {
       slashKind = 'heavy';
+      frontHandStyle = resolveSignatureFrontHand(fighter, 'fist');
+      backHandStyle = resolveSignatureBackHand(fighter, base.backHandStyle);
       stanceWidthMult = 1.18;
       windup = makeTargetKey(idleKey, {
         torso: -14,
@@ -635,8 +698,12 @@ export function sampleFighterAnimation(
       capeImpulseX = 0.26;
     } else if (stateId === 'launcher') {
       slashKind = 'uppercut';
+      frontHandStyle = resolveSignatureFrontHand(fighter, 'fist');
+      backHandStyle = resolveSignatureBackHand(fighter, base.backHandStyle);
       const isKickLauncher =
-        fighter.id === 'flash' || fighter.id === 'supergirl';
+        fighter.id === 'flash' ||
+        fighter.id === 'supergirl' ||
+        fighter.id === 'spider-man';
       if (isKickLauncher) {
         legMode = 'fk-free';
         // Authentic martial-arts forward knee chamber -> whip snap kick extension!
@@ -695,7 +762,14 @@ export function sampleFighterAnimation(
         });
       }
       capeImpulseY = 0.18;
-    } else if (moveId.includes('dive') || moveId.includes('meteor-slam')) {
+    } else if (
+      moveId.includes('dive') ||
+      moveId.includes('meteor-slam') ||
+      moveId.includes('drop') ||
+      moveId.includes('slam') ||
+      moveId.includes('leap') ||
+      moveId.includes('swing')
+    ) {
       legMode = 'fk-free';
       slashKind = 'dive';
       windup = makeTargetKey(idleKey, {
@@ -735,31 +809,142 @@ export function sampleFighterAnimation(
       moveId.includes('ricochet') ||
       moveId.includes('heat-vision') ||
       moveId.includes('frost-breath') ||
-      moveId === 'superman-solar-flare-descent'
+      moveId === 'superman-solar-flare-descent' ||
+      moveId === 'vision-solar-jewel-beam' ||
+      moveId === 'vision-synthezoid-singularity' ||
+      moveId === 'mm-martian-vision' ||
+      moveId === 'mm-mind-of-mars'
     ) {
-      // Cyclops & Superman Visor / Eye / Breath Beam Stance (clean elbow geometry, zero arm wrap!)
-      const isCyc = fighter.id === 'cyclops';
-      frontHandStyle = isCyc ? 'visor-tap' : 'fist';
-      stanceWidthMult = 1.16;
+      // Cyclops, Superman, Vision (Forehead Gem) & Martian Manhunter (Martian Vision) Beam Stance!
+      const isTempleTap =
+        fighter.id === 'cyclops' || fighter.id === 'martian-manhunter';
+      const isVision = fighter.id === 'vision';
+      frontHandStyle = isTempleTap
+        ? 'visor-tap'
+        : isVision
+          ? 'open'
+          : 'fist';
+      stanceWidthMult = isVision ? 0.85 : 1.16;
       windup = makeTargetKey(idleKey, {
-        torso: -6,
-        head: -6,
-        fUp: isCyc ? -66 : 18,
-        fFore: isCyc ? -98 : -86,
-        bUp: 34,
-        bFore: -78,
+        torso: isVision ? -4 : -6,
+        head: isVision ? 0 : -6,
+        fUp: isTempleTap ? -66 : isVision ? -24 : 18,
+        fFore: isTempleTap ? -98 : isVision ? -42 : -86,
+        bUp: isVision ? 24 : 34,
+        bFore: isVision ? -38 : -78,
         rootX: -0.03,
       });
       strike = makeTargetKey(idleKey, {
-        torso: 10,
-        head: moveId === 'cyclops-ricochet-beam' ? 12 : -2,
-        fUp: isCyc ? -68 : 26,
-        fFore: isCyc ? -96 : -76,
-        bUp: 38,
-        bFore: -68,
+        torso: isVision ? 2 : 10,
+        head:
+          moveId === 'cyclops-ricochet-beam'
+            ? 12
+            : isVision
+              ? 0
+              : -2,
+        fUp: isTempleTap ? -68 : isVision ? -34 : 26,
+        fFore: isTempleTap ? -96 : isVision ? -24 : -76,
+        bUp: isVision ? 32 : 38,
+        bFore: isVision ? -24 : -68,
         rootX: 0.05,
       });
+      if (stateId === 'super_lv3') {
+        chargeAuraAlpha = frameIndex < sEnd ? 0.95 : 0.65;
+      }
+      capeImpulseX = 0.28;
+    } else if (
+      moveId === 'vision-density-phase' ||
+      moveId === 'mm-martian-phase'
+    ) {
+      // Translucent Holographic Density / Martian Phase Shift -> Solid Counter Strike!
+      phaseAlpha = frameIndex < sEnd + 3 ? 0.46 : 1.0;
+      slashKind = 'heavy';
+      frontHandStyle = 'open';
+      windup = makeTargetKey(idleKey, {
+        torso: 6,
+        head: -2,
+        fUp: -28,
+        fFore: -76,
+        bUp: 24,
+        bFore: -54,
+        rootX: 0.06,
+      });
+      strike = makeTargetKey(idleKey, {
+        torso: 16,
+        head: -6,
+        fUp: -88,
+        fFore: -10,
+        bUp: 36,
+        bFore: -52,
+        rootX: 0.28,
+      });
       capeImpulseX = 0.26;
+    } else if (
+      moveId === 'wolverine-tornado-claw' ||
+      moveId === 'spidey-spider-sting' ||
+      moveId === 'ww-themyscira-ascend'
+    ) {
+      // Invincible Rising Anti-Air Corkscrew Uppercut!
+      legMode = 'fk-free';
+      slashKind = 'uppercut';
+      frontHandStyle = resolveSignatureFrontHand(fighter, 'fist');
+      backHandStyle = resolveSignatureBackHand(fighter, 'fist');
+      windup = makeTargetKey(idleKey, {
+        torso: 20,
+        fUp: 24,
+        fFore: -108,
+        bUp: -22,
+        bFore: -84,
+        fThigh: -36,
+        fShin: 58,
+        bThigh: 18,
+        bShin: 38,
+        rootY: -0.03,
+        sqX: 1.05,
+        sqY: 0.93,
+      });
+      strike = makeTargetKey(idleKey, {
+        torso: -14,
+        head: -10,
+        fUp: -130,
+        fFore: -14,
+        bUp: 32,
+        bFore: -62,
+        fThigh: -54,
+        fShin: 66,
+        bThigh: 16,
+        bShin: 26,
+        rootX: 0.18,
+        rootY: 0.26,
+        sqX: 0.95,
+        sqY: 1.05,
+      });
+      capeImpulseY = 0.22;
+    } else if (moveId === 'hulk-thunderclap') {
+      // Twin-Arm Wide Windup -> Explosive Double-Palm Gamma Thunderclap!
+      frontHandStyle = 'open';
+      backHandStyle = 'open';
+      stanceWidthMult = 1.24;
+      windup = makeTargetKey(idleKey, {
+        torso: -12,
+        head: -6,
+        fUp: 42,
+        fFore: -54,
+        bUp: 52,
+        bFore: -48,
+        rootX: -0.06,
+      });
+      strike = makeTargetKey(idleKey, {
+        torso: 20,
+        head: -6,
+        fUp: -88,
+        fFore: -10,
+        bUp: -82,
+        bFore: -14,
+        rootX: 0.16,
+        sqX: 1.06,
+        sqY: 0.94,
+      });
     } else if (moveId === 'torch-fire-tornado') {
       // Human Torch Fire Tornado: tight advancing spin wrapped in his own body flames!
       legMode = 'fk-free';
@@ -826,14 +1011,20 @@ export function sampleFighterAnimation(
       showConstructRailgun =
         fighter.id === 'green-lantern' && frameIndex >= Math.max(2, sEnd - 2);
 
-      frontHandStyle =
+      frontHandStyle = resolveSignatureFrontHand(
+        fighter,
         fighter.id === 'green-lantern'
           ? 'ring-thrust'
-          : fighter.id === 'doom' || fighter.id === 'magneto'
-            ? 'open'
-            : 'fist';
-      backHandStyle =
-        fighter.id === 'doom' || fighter.id === 'magneto' ? 'open' : 'fist';
+          : fighter.id === 'spider-man'
+            ? 'web-thwip'
+            : fighter.id === 'doom' || fighter.id === 'magneto'
+              ? 'open'
+              : 'fist',
+      );
+      backHandStyle = resolveSignatureBackHand(
+        fighter,
+        fighter.id === 'doom' || fighter.id === 'magneto' ? 'open' : 'fist',
+      );
       stanceWidthMult = 1.2;
 
       if (fighter.id === 'green-lantern') {
@@ -911,16 +1102,22 @@ export function sampleFighterAnimation(
     } else {
       // Special 1 / 2 / 3 Hand-Cast Projectiles, Constructs & Advancing Rush Strikes
       slashKind = fd.projectile ? 'none' : 'heavy';
-      frontHandStyle =
+      frontHandStyle = resolveSignatureFrontHand(
+        fighter,
         fighter.id === 'green-lantern'
           ? 'ring-thrust'
           : fighter.id === 'batman'
             ? 'batarang-grip'
-            : fighter.id === 'doom' ||
-                fighter.id === 'magneto' ||
-                fighter.id === 'torch'
-              ? 'open'
-              : 'fist';
+            : fighter.id === 'spider-man'
+              ? 'web-thwip'
+              : fighter.id === 'doom' ||
+                  fighter.id === 'magneto' ||
+                  fighter.id === 'torch' ||
+                  fighter.id === 'vision'
+                ? 'open'
+                : 'fist',
+      );
+      backHandStyle = resolveSignatureBackHand(fighter, base.backHandStyle);
       stanceWidthMult = 1.15;
 
       windup = makeTargetKey(idleKey, {
@@ -975,6 +1172,40 @@ export function sampleFighterAnimation(
       showConstructRailgun = false;
       capeImpulseX *= 1 - recT;
     }
+
+    // Nightcrawler Disappearing BAMF! Dimensional Teleport Vanish & Re-Entry Burst!
+    if (
+      fighter.id === 'nightcrawler' &&
+      (stateId === 'special_1' ||
+        stateId === 'special_2' ||
+        stateId === 'special_3' ||
+        stateId === 'super_lv3')
+    ) {
+      if (stateId === 'super_lv3') {
+        if (frameIndex >= 2 && frameIndex < aEnd + 4) {
+          // Rapid multi-angle BAMF! strobe disappearance across Brimstone Blitz!
+          const strobe = Math.sin(frameIndex * 1.45);
+          phaseAlpha = strobe > 0.15 ? 0.96 : 0.03;
+          bamfWarpAlpha = 1.0;
+          bamfDepartureOffsetX_U = Math.cos(frameIndex * 0.9) * 0.36;
+        }
+      } else if (frameIndex >= 2 && frameIndex < sEnd) {
+        // Rapidly dematerialize into thin air inside billowing purple sulfur smoke before strike!
+        const vanishT = Math.min(
+          1,
+          (frameIndex - 1) / Math.max(1, (sEnd - 2) * 0.48),
+        );
+        phaseAlpha = Math.max(0.03, 1 - smoothstep(vanishT) * 0.97);
+        bamfWarpAlpha = 0.55 + 0.45 * smoothstep(vanishT);
+        bamfDepartureOffsetX_U = -0.16 * vanishT;
+      } else if (frameIndex >= sEnd && frameIndex < aEnd + 5) {
+        // Snap back into reality mid-cutlass-slash while residual departure smoke lingers behind!
+        const reEntryT = (frameIndex - sEnd) / Math.max(1, fd.activeFrames + 5);
+        phaseAlpha = frameIndex === sEnd ? 0.38 : 1.0;
+        bamfWarpAlpha = Math.max(0, 1 - reEntryT);
+        bamfDepartureOffsetX_U = -0.36;
+      }
+    }
   }
 
   let capeBillowX_U = capeImpulseX * 0.85;
@@ -1024,6 +1255,9 @@ export function sampleFighterAnimation(
     muzzleAnchor,
     showConstructRailgun,
     forceVoidForm,
+    phaseAlpha,
+    bamfWarpAlpha,
+    bamfDepartureOffsetX_U,
   };
 }
 
@@ -1331,6 +1565,126 @@ export function renderActiveProjectileVfx(
     ctx.strokeStyle = proj.primaryHex;
     ctx.lineWidth = 3.4;
     ctx.stroke();
+  } else if (proj.kind === 'golden-lasso') {
+    // Wonder Woman Glowing Golden Lasso of Truth Whip-Snare!
+    const startX = proj.x;
+    const endX = proj.x + proj.facing * proj.widthPx;
+    const midX = (startX + endX) * 0.5;
+    const waveY = Math.sin(proj.ageFrames * 1.4) * 10;
+
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 8.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(startX, proj.y);
+    ctx.quadraticCurveTo(midX, proj.y + waveY, endX - proj.facing * 22, proj.y);
+    ctx.stroke();
+
+    ctx.strokeStyle = proj.primaryHex;
+    ctx.lineWidth = 4.5;
+    ctx.stroke();
+
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    // Glowing Lasso snare loop at tip
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.ellipse(endX - proj.facing * 12, proj.y, 20, 13, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = proj.primaryHex;
+    ctx.lineWidth = 3.6;
+    ctx.stroke();
+  } else if (proj.kind === 'web-ball') {
+    // Spider-Man Spun Geometric Web Ball + Trailing Tensile Web Tether!
+    const cx = proj.x + proj.facing * (proj.widthPx * 0.45);
+    const r = Math.min(proj.widthPx, proj.heightPx) * 0.48 * Math.min(1.2, vfxScale);
+
+    if (
+      proj.tetherOriginX !== undefined &&
+      proj.tetherOriginY !== undefined
+    ) {
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.moveTo(proj.tetherOriginX, proj.tetherOriginY);
+      ctx.lineTo(cx, proj.y);
+      ctx.stroke();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = '#F4F8FF';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3.0;
+    ctx.beginPath();
+    ctx.arc(cx, proj.y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner spider-web radial spokes & concentric ring
+    ctx.strokeStyle = '#7A8CA6';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(cx, proj.y, r * 0.55, 0, Math.PI * 2);
+    for (let i = 0; i < 6; i += 1) {
+      const a = (i / 6) * Math.PI * 2 + proj.ageFrames * 0.2;
+      ctx.moveTo(cx, proj.y);
+      ctx.lineTo(cx + Math.cos(a) * r, proj.y + Math.sin(a) * r);
+    }
+    ctx.stroke();
+  } else if (proj.kind === 'bamf-smoke') {
+    // Nightcrawler Inked Sulfur-Violet BAMF! Brimstone Cloud Cluster!
+    const cx = proj.x + proj.facing * (proj.widthPx * 0.45);
+    const rx = proj.widthPx * 0.48;
+    const ry = proj.heightPx * 0.48;
+
+    for (let p = 0; p < 5; p += 1) {
+      const ang = (p / 5) * Math.PI * 2 + proj.ageFrames * 0.22;
+      const px = cx + Math.cos(ang) * rx * 0.42;
+      const py = proj.y + Math.sin(ang) * ry * 0.38;
+      const pr = Math.min(rx, ry) * (0.58 + (p % 2) * 0.16);
+      ctx.fillStyle = p % 2 === 0 ? proj.secondaryHex : '#5E168C';
+      ctx.strokeStyle = proj.primaryHex;
+      ctx.lineWidth = 3.0;
+      ctx.beginPath();
+      ctx.arc(px, py, pr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  } else if (proj.kind === 'tidal-wave' || proj.kind === 'gamma-wave') {
+    // Aquaman Cresting Hard-Water Tidal Wave / Hulk, Doomsday & Bane Tectonic Shockwave Crest!
+    const cx = proj.x + proj.facing * (proj.widthPx * 0.45);
+    const w = proj.widthPx * Math.min(1.22, vfxScale);
+    const h = proj.heightPx * Math.min(1.22, vfxScale);
+
+    ctx.save();
+    ctx.translate(cx, proj.y);
+    ctx.scale(proj.facing, 1);
+
+    ctx.fillStyle = proj.primaryHex;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3.4;
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.48, h * 0.45);
+    ctx.quadraticCurveTo(-w * 0.15, -h * 0.55, w * 0.46, -h * 0.42);
+    ctx.quadraticCurveTo(w * 0.2, -h * 0.05, w * 0.48, h * 0.45);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner white-hot / seafoam crest highlight
+    ctx.fillStyle = proj.secondaryHex;
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.16, h * 0.32);
+    ctx.quadraticCurveTo(0, -h * 0.28, w * 0.36, -h * 0.26);
+    ctx.quadraticCurveTo(w * 0.14, 0, w * 0.32, h * 0.32);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
   } else if (proj.kind === 'void-tendril' || proj.kind === 'frost-cone') {
     const startX = proj.x;
     const endX = proj.x + proj.facing * proj.widthPx;

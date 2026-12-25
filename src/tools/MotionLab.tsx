@@ -269,11 +269,18 @@ export function MotionLab(): React.JSX.Element {
     }
     simRef.current.frameCursor = 0;
     simRef.current.lastIntFrame = -1;
+    simRef.current.hitstopRemaining = 0;
     simRef.current.hitConfirmedThisCycle = false;
     simRef.current.projectileSpawnedThisCycle = false;
     simRef.current.projectiles = [];
     simRef.current.dummyOffsetX_U = 0;
     simRef.current.dummyAirY_U = 0;
+    simRef.current.dummyVelX_U = 0;
+    simRef.current.dummyVelY_U = 0;
+    simRef.current.dummyStunRemaining = 0;
+    simRef.current.dummyState =
+      configRef.current.dummyBehavior === 'auto-block' ? 'block' : 'idle';
+    simRef.current.dummyFrame = 0;
     setDisplayFrame(0);
     setIsPlaying(true);
   }, []);
@@ -833,7 +840,7 @@ export function MotionLab(): React.JSX.Element {
         -1,
       );
 
-      // Compute live visor & hand screen sockets for attached beam welding and mathematical audit
+      // Compute live visor, forehead-gem & hand screen sockets for attached beam welding and mathematical audit
       const liveVisorPt = computeFighterMuzzleAnchorScreen(
         cfg.fighter,
         p1GroundX,
@@ -843,6 +850,16 @@ export function MotionLab(): React.JSX.Element {
         simClockSec,
         p1Pose,
         'visor-eyes',
+      );
+      const liveForeheadGemPt = computeFighterMuzzleAnchorScreen(
+        cfg.fighter,
+        p1GroundX,
+        groundY,
+        baseUnitPx,
+        1,
+        simClockSec,
+        p1Pose,
+        'forehead-gem',
       );
       const liveHandPt = computeFighterMuzzleAnchorScreen(
         cfg.fighter,
@@ -1152,6 +1169,7 @@ export function MotionLab(): React.JSX.Element {
           canvas.dataset.dummyState = sim.dummyState;
           canvas.dataset.confirmedHits = String(sim.totalConfirmedHits);
           canvas.dataset.visorY = liveVisorPt.y.toFixed(1);
+          canvas.dataset.foreheadGemY = liveForeheadGemPt.y.toFixed(1);
           canvas.dataset.frontHandX = liveHandPt.x.toFixed(1);
           canvas.dataset.frontHandY = liveHandPt.y.toFixed(1);
           if (latestProj) {

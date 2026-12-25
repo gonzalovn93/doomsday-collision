@@ -4,10 +4,10 @@
 
 Stylized 60 FPS 2D comic-ink arcade fighting game & 4-stage interactive studio suite inspired by *Marvel vs. Capcom 2* and *Guilty Gear Strive*.
 
-## Launch Roster (10 Fighters — 5 Marvel vs. 5 DC)
+## 20-Fighter Roster (Wave 1 + Wave 2 — 10 Marvel vs. 10 DC)
 
-- **Team Marvel:** Doctor Doom, Sentry, Cyclops, Human Torch, Magneto
-- **Team DC:** Superman, Batman, Supergirl, Green Lantern (John Stewart), The Flash
+- **Team Marvel (10):** Doctor Doom, Sentry, Cyclops, Human Torch, Magneto, **Nightcrawler**, **Hulk**, **Vision**, **Wolverine**, **Spider-Man**
+- **Team DC (10):** Superman, Batman, Supergirl, Green Lantern (John Stewart), The Flash, **Doomsday**, **Bane**, **Martian Manhunter**, **Aquaman**, **Wonder Woman**
 
 ## 4 Arenas (5-Layer Parallax)
 
@@ -18,11 +18,12 @@ Stylized 60 FPS 2D comic-ink arcade fighting game & 4-stage interactive studio s
 
 ## Game Modes & Features
 
-- **1. Arcade Ladder:** 4-match progressive campaign culminating in Final Boss Doctor Doom on Battleworld Citadel.
+- **1. Arcade Ladder:** 4-match progressive campaign culminating in Final Boss Doctor Doom & Doomsday on Battleworld Citadel.
 - **2. VS. CPU:** Custom matchups across **Casual**, **Hero**, and **Doomsday** AI tiers (+ CPU vs. CPU spectate).
 - **3. Local 2-Player:** Shared keyboard or dual USB/Bluetooth controllers via W3C Gamepad API.
 - **4. Training Mode:** Live Startup/Active/Recovery frame-data HUD, Hitbox/Hurtbox/Pushbox toggle, Infinite 3-Bar Hyper Meter, and Dummy stances.
 - **1v1 Solo Clash or 2v2 Tag-Team Assist:** Call partner striker assists (`K` / `RB`) or `Down + Assist` to Tag Swap and heal recoverable Red Health on the bench.
+- **Wave 2 Signature Archetype Mechanics:** 1-Hit Super Armor on heavyweight charges (**Hulk**, **Doomsday**, **Bane**, **Wonder Woman**), translucent Density/Martian Phase counters (**Vision**, **Martian Manhunter**), `'forehead-gem'` Solar Jewel laser locking, and forearm-locked weapon/claw rigs (**Wolverine**, **Nightcrawler**, **Aquaman**, **Spider-Man**).
 - **Procedural Web Audio Sound & Synth BGM:** Zero-asset synthesized punch/super impacts, metallic block clanks, laser/construct/fire cues, announcer stingers, and 4 toggleable stage synth-rock BGM tracks.
 - **Surface Pro On-Screen Multi-Touch Pad:** Toggleable virtual arcade D-pad + 6-button diamond (`📱 Touch Pad`).
 

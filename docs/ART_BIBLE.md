@@ -2,7 +2,7 @@
 
 > **Studio Phase:** Stage 1 (Character Identity, Visual Design System & Realistic 8-Head Articulated Rig Spec)
 > **Visual North Star:** *Marvel vs. Capcom 2: New Age of Heroes* kinetic arcade readability × *Guilty Gear Strive* / Jim Lee realistic 8-head comic-ink cel-shading
-> **Launch Roster:** 10 Fighters (5 Team Marvel vs. 5 Team DC — 2025–2026 Movie/Series Editions)
+> **Active Roster:** 20 Fighters (10 Team Marvel vs. 10 Team DC — Wave 1 + Wave 2 Editions)
 
 ---
 
@@ -17,22 +17,32 @@
 
 ---
 
-## 2. 10-Fighter Silhouette Contrast & Proportion Matrix
+## 2. 20-Fighter Silhouette Contrast & Proportion Matrix
 
-The 10-fighter launch roster alternates deliberately across **height, cape shape, ground vs. flight elevation, torso lean, and signature props**:
+The 20-fighter roster alternates deliberately across **height, cape shape, ground vs. flight elevation, torso lean, and signature props**:
 
 | # | Fighter | Team | Height | Scale | Ground / Air | Cape | Primary Geometric Silhouette Read |
 |---|---|---|---|---|---|---|---|
 | 1 | **Doctor Doom** | Marvel | `1.93 m` | `1.04x` | Grounded | Hooded Tattered Cloak | **Monolithic Armored Trapezoid** — Pointed cowl apex, broad steel pauldrons, floor-sweeping tattered cloak, raised arcane claw |
-| 2 | **Sentry** | Marvel | `1.96 m` | `1.06x` | Low Power Hover | Heavy Sweeping Mantle | **Titan Hourglass + Wild Mane** — Tallest mass, billowing golden hair & wide cape broken by upward solar / Low-HP Void tendrils |
+| 2 | **Sentry** | Marvel | `1.96 m` | `1.06x` | Low Power Hover | Heavy Sweeping Mantle | **Titan Hourglass + Wild Mane** — Tallest hero mass, billowing golden hair & wide cape broken by solar / Void tendrils |
 | 3 | **Cyclops** | Marvel | `1.85 m` | `1.00x` | Deep Coiled Stance | **None** | **Compact Martial Wedge** — Wide athletic leg split, X-bandolier, forward two-finger visor tap & horizontal ruby beam flare |
 | 4 | **Human Torch** | Marvel | `1.80 m` | `0.97x` | High Mid-Air Hover | **None** (Flame Plume) | **Ascending S-Curve Comet** — Suspended feet, swept arms, blazing upward plasma crown & rising ember sparks |
-| 5 | **Magneto** | Marvel | `1.88 m` | `1.02x` | High Regal Levitation | Wide Royal Amethyst Mantle | **Levitating Sovereign + Orbiting Orbs** — Poised airborne legs, horned helmet crest, wide cape, 3 orbiting liquid-chrome spheres |
+| 5 | **Magneto** | Marvel | `1.88 m` | `1.02x` | High Regal Levitation | Wide Royal Amethyst Mantle | **Levitating Sovereign + Orbiting Orbs** — Poised airborne legs, smooth helmet crest, wide cape, 3 orbiting liquid-chrome spheres |
 | 6 | **Superman** | DC | `1.93 m` | `1.04x` | Calm Heroic Hover | Classic Calf-Length Cape | **Vertical Paragon Column** — Upright heroic chest, poised fists, iconic S-curl head contour, clean sunlit crimson drape |
 | 7 | **Batman** | DC | `1.88 m` | `1.02x` | Coiled Predator Stance | **5-Point Scalloped Bat-Cape** | **Gotham Bat-Wing Predator** — Twin sharp cowl Bat-ears, 3-blade spiked forearm gauntlets, Batarang hand & scalloped bat-wing hem |
 | 8 | **Supergirl** | DC | `1.73 m` | `0.93x` | Forward Rushdown | High Windswept Scalloped Cape | **24° Forward Rushdown Slash** — Compact scale, pleated Kryptonian combat skirt, crimson cape whipping upward behind shoulders |
 | 9 | **Green Lantern** | DC | `1.88 m` | `1.01x` | Grounded Tactical | **None** | **Clean Military Frame + CAD Constructs** — Extended power-ring fist framed by floating hexagonal wireframe blast shield & turret pod |
 | 10 | **The Flash** | DC | `1.83 m` | `0.99x` | Deep Sprinter Lunge | **None** | **27° Track-Sprinter Wedge** — Lowest starting-block crouch, wide runner’s stride, winged cowl ear-bolts & trailing lightning arcs |
+| 11 | **Nightcrawler** | Marvel | `1.75 m` | `0.94x` | Coiled Acrobat Crouch | **None** (Spade Tail) | **Swashbuckler Tail-Arc Wedge** — High S-curved prehensile spade tail, pointed V-shoulders, two-toed boots & extended cutlass sabre |
+| 12 | **Hulk** | Marvel | `2.44 m` | `1.24x` | Gorilla Brawler Coil | **None** | **1.24x Gamma Behemoth** — Massive trapezius mound, forward-leaning brawler crouch, torn shorts & bare shin-aligned gamma feet |
+| 13 | **Vision** | Marvel | `1.91 m` | `1.03x` | High Serene Float (`34px`) | High Flared Solar Cape | **Serene Synthezoid Column** — Closed-leg android levitation, flared triangular golden collar wings & forehead Solar Jewel |
+| 14 | **Wolverine** | Marvel | `1.60 m` | `0.90x` | Deep Feral Crouch | **None** | **0.90x Feral Claw Tank** — Compact stocky build, wide flared cowl fins, pointed shoulder pads & dual triple Adamantium claws |
+| 15 | **Spider-Man** | Marvel | `1.78 m` | `0.97x` | Ultra-Low Spider Perch | **None** | **McFarlane Web-Perch** — Deep `26px` spider crouch, high rear balance arm, forward `thwip` web strand & Spider-Sense bolts |
+| 16 | **Doomsday** | DC | `2.52 m` | `1.26x` | Rearing Titan Roar | **None** | **1.26x Kryptonian Extinction Monster** — Upright roaring chest, jagged ivory bone-spurs on brow/chin/shoulders/knees & white mane |
+| 17 | **Bane** | DC | `2.18 m` | `1.20x` | Wrestler Collar-Tie | **None** (Venom Tank) | **1.20x Santa Prisca Grappler** — Upright wrestler guard, dorsal Venom pump tank, arching neon-green hoses & raised claw |
+| 18 | **Martian Manhunter** | DC | `2.01 m` | `1.07x` | Knee-Up Telepathic Hover | Standing Martian Cloak | **Meditative Martian Silhouette** — Elongated brow dome, broad standing collar cloak & asymmetric raised front knee |
+| 19 | **Aquaman** | DC | `1.91 m` | `1.03x` | Wide Royal Guard | **None** | **Atlantean Trident Sovereign** — Giant diagonal 5-pronged Trident of Atlan extending past crown/hip & finned emerald greaves |
+| 20 | **Wonder Woman** | DC | `1.83 m` | `1.00x` | Gladiator Stance | **None** | **Amazonian Shield & Blade** — Flowing raven hair, battle pteruges skirt, round Aegis shield on guard arm & forward Athena sword |
 
 ---
 

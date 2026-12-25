@@ -34,10 +34,16 @@ export type ProjectileVfxKind =
   | 'construct-turret'
   | 'lightning-spear'
   | 'pillar-eruption'
-  | 'nova-burst';
+  | 'nova-burst'
+  | 'bamf-smoke'
+  | 'gamma-wave'
+  | 'web-ball'
+  | 'tidal-wave'
+  | 'golden-lasso';
 
 export type ProjectileAnchorKind =
   | 'visor-eyes'
+  | 'forehead-gem'
   | 'mouth'
   | 'front-hand'
   | 'both-hands'
@@ -190,52 +196,65 @@ function resolveSpecialProjectile(
   const id = move.id;
   const isSuper = slot === 'super_lv3';
 
-  // 1. VISOR & EYE BEAMS (Cyclops Optic Blast / Ricochet / Mega Optic Blast, Superman Heat Vision / Solar Flare, Supergirl Heat Sweep)
+  // 1. VISOR, EYE & FOREHEAD-GEM BEAMS
+  // (Cyclops, Superman, Supergirl, Vision Solar Jewel Beam / Lv.3, Martian Manhunter Martian Vision / Lv.3)
   if (
     id === 'cyclops-optic-blast' ||
     id === 'cyclops-ricochet-beam' ||
     id === 'cyclops-mega-optic-blast' ||
     id === 'superman-heat-vision' ||
     id === 'superman-solar-flare-descent' ||
-    id === 'supergirl-heat-sweep'
+    id === 'supergirl-heat-sweep' ||
+    id === 'vision-solar-jewel-beam' ||
+    id === 'vision-synthezoid-singularity' ||
+    id === 'mm-martian-vision' ||
+    id === 'mm-mind-of-mars'
   ) {
+    const isForeheadGem =
+      id === 'vision-solar-jewel-beam' ||
+      id === 'vision-synthezoid-singularity';
     return {
       kind: 'beam',
-      anchor: 'visor-eyes',
+      anchor: isForeheadGem ? 'forehead-gem' : 'visor-eyes',
       followAnchor: true,
       spawnFrame: startup,
       originX: 0.02,
       originY: 0,
       speedU: 0,
-      widthU: isSuper ? 2.4 : 1.95,
-      heightU: isSuper ? 0.34 : 0.12,
+      widthU: isSuper ? 2.56 : 1.98,
+      heightU: isSuper ? (isForeheadGem ? 0.58 : 0.42) : isForeheadGem ? 0.28 : 0.13,
       durationFrames: Math.max(active + 6, isSuper ? 26 : 14),
-      primaryHex:
-        id === 'superman-solar-flare-descent'
-          ? '#FFB800'
-          : fighter.id === 'superman'
-            ? '#FF3B30'
-            : fighter.id === 'cyclops'
-              ? '#FF1E42'
-              : '#FF3859',
+      primaryHex: isForeheadGem
+        ? '#FFEE55'
+        : fighter.id === 'martian-manhunter'
+          ? '#FF2E5C'
+          : id === 'superman-solar-flare-descent'
+            ? '#FFB800'
+            : fighter.id === 'superman'
+              ? '#FF3B30'
+              : fighter.id === 'cyclops'
+                ? '#FF1E42'
+                : '#FF3859',
       secondaryHex: '#FFFFFF',
     };
   }
 
-  // 2. GAUNTLET, POWER-RING & DUAL-HAND FULLSCREEN BEAMS
-  // (Doom Plasma Beam, Doombot Assist, Doom Lv.3 Doomsday Rift, Green Lantern Lv.3 Emerald Artillery, Magneto Lv.3, Supergirl Lv.3)
+  // 2. GAUNTLET, POWER-RING, BRACELETS & DUAL-HAND FULLSCREEN BEAMS
+  // (Doom, Green Lantern, Magneto, Supergirl, Wonder Woman Lv.3 Goddess of Truth)
   if (
     id === 'doom-plasma-beam' ||
     id === 'doom-doombot-assist' ||
     id === 'doom-doomsday-rift' ||
     id === 'gl-emerald-artillery' ||
     id === 'magneto-magnetic-tempest' ||
-    id === 'supergirl-red-sun-breaker'
+    id === 'supergirl-red-sun-breaker' ||
+    id === 'ww-goddess-of-truth'
   ) {
     const useBothHands =
       id === 'doom-doomsday-rift' ||
       id === 'magneto-magnetic-tempest' ||
-      id === 'supergirl-red-sun-breaker';
+      id === 'supergirl-red-sun-breaker' ||
+      id === 'ww-goddess-of-truth';
     return {
       kind: 'beam',
       anchor: useBothHands ? 'both-hands' : 'front-hand',
@@ -244,7 +263,7 @@ function resolveSpecialProjectile(
       originX: 0.03,
       originY: 0,
       speedU: 0,
-      widthU: isSuper ? 2.42 : 1.95,
+      widthU: isSuper ? 2.44 : 1.95,
       heightU: isSuper ? 0.38 : 0.15,
       durationFrames: Math.max(active + 6, isSuper ? 26 : 14),
       primaryHex: energyHex,
@@ -436,6 +455,110 @@ function resolveSpecialProjectile(
     };
   }
 
+  // 10. NIGHTCRAWLER BAMF! BRIMSTONE SMOKE BURST & BRIMSTONE BLITZ LV.3
+  if (
+    id === 'nightcrawler-bamf-surge' ||
+    id === 'nightcrawler-brimstone-blitz'
+  ) {
+    return {
+      kind: 'bamf-smoke',
+      anchor: isSuper ? 'self-body' : 'front-hand',
+      followAnchor: false,
+      spawnFrame: startup,
+      originX: 0.04,
+      originY: 0,
+      speedU: isSuper ? 4.2 : 3.2,
+      widthU: isSuper ? 0.78 : 0.42,
+      heightU: isSuper ? 0.56 : 0.32,
+      durationFrames: 32,
+      primaryHex: '#C43BFF',
+      secondaryHex: '#230C38',
+    };
+  }
+
+  // 11. HULK, DOOMSDAY & BANE TECTONIC / GAMMA / VENOM SHOCKWAVES & SUPERS
+  if (
+    id === 'hulk-thunderclap' ||
+    id === 'hulk-gamma-wave' ||
+    id === 'hulk-worldbreaker-meteor' ||
+    id === 'doomsday-bone-shatter' ||
+    id === 'doomsday-extinction-protocol' ||
+    id === 'bane-santa-prisca-quake'
+  ) {
+    const isThunderclap = id === 'hulk-thunderclap';
+    return {
+      kind: 'gamma-wave',
+      anchor: isThunderclap ? 'both-hands' : 'front-hand',
+      followAnchor: isThunderclap,
+      spawnFrame: startup,
+      originX: 0.04,
+      originY: isThunderclap ? 0 : -0.18,
+      speedU: isThunderclap ? 0 : isSuper ? 4.4 : 3.3,
+      widthU: isThunderclap ? 1.35 : isSuper ? 0.92 : 0.48,
+      heightU: isSuper ? 0.68 : 0.38,
+      durationFrames: isThunderclap ? 18 : 34,
+      primaryHex: energyHex,
+      secondaryHex: accentHex,
+    };
+  }
+
+  // 12. SPIDER-MAN WRIST-SPUN WEB BALL & MAXIMUM SPIDER LV.3
+  if (id === 'spidey-web-ball' || id === 'spidey-maximum-spider') {
+    return {
+      kind: 'web-ball',
+      anchor: 'front-hand',
+      followAnchor: false,
+      spawnFrame: startup,
+      originX: 0.03,
+      originY: 0,
+      speedU: isSuper ? 4.5 : 3.6,
+      widthU: isSuper ? 0.72 : 0.34,
+      heightU: isSuper ? 0.54 : 0.26,
+      durationFrames: 34,
+      primaryHex: '#F4F8FF',
+      secondaryHex: '#E01E2B',
+    };
+  }
+
+  // 13. AQUAMAN CRESTING TIDAL WAVE & WRATH OF THE SEVEN SEAS LV.3
+  if (
+    id === 'aquaman-tidal-wave' ||
+    id === 'aquaman-wrath-seven-seas'
+  ) {
+    return {
+      kind: 'tidal-wave',
+      anchor: 'front-hand',
+      followAnchor: false,
+      spawnFrame: startup,
+      originX: 0.05,
+      originY: -0.06,
+      speedU: isSuper ? 4.2 : 3.2,
+      widthU: isSuper ? 0.96 : 0.48,
+      heightU: isSuper ? 0.74 : 0.42,
+      durationFrames: 36,
+      primaryHex: '#17D4FF',
+      secondaryHex: '#E0FAFF',
+    };
+  }
+
+  // 14. WONDER WOMAN GOLDEN LASSO OF TRUTH SNARE
+  if (id === 'ww-lasso-of-truth') {
+    return {
+      kind: 'golden-lasso',
+      anchor: 'front-hand',
+      followAnchor: true,
+      spawnFrame: startup,
+      originX: 0.04,
+      originY: 0,
+      speedU: 0,
+      widthU: 1.42,
+      heightU: 0.24,
+      durationFrames: Math.max(active + 6, 16),
+      primaryHex: '#FFE047',
+      secondaryHex: '#FFFFFF',
+    };
+  }
+
   return undefined;
 }
 
@@ -444,11 +567,25 @@ function defaultOnomatopoeiaForFighter(
   slot: FighterStateId,
 ): string {
   if (slot === 'super_lv3') {
-    if (fighter.id === 'doom') return 'DOOM!!';
+    if (fighter.id === 'doom' || fighter.id === 'doomsday') return 'DOOM!!';
     if (fighter.id === 'flash') return 'FLASH!!';
     if (fighter.id === 'torch') return 'NOVA!!';
+    if (fighter.id === 'nightcrawler') return 'BAMF!!';
+    if (fighter.id === 'wolverine') return 'SNIKT!!';
+    if (fighter.id === 'hulk') return 'SMASH!!';
+    if (fighter.id === 'spider-man') return 'THWIP!!';
+    if (fighter.id === 'bane') return 'BREAK!!';
     return 'KRAKOOM!!';
   }
+  if (fighter.id === 'nightcrawler') return 'BAMF!';
+  if (fighter.id === 'wolverine') return 'SNIKT!';
+  if (fighter.id === 'spider-man') return 'THWIP!';
+  if (fighter.id === 'hulk' || fighter.id === 'doomsday') return 'SMASH!';
+  if (fighter.id === 'bane') return 'CRACK!';
+  if (fighter.id === 'aquaman') return 'SPLASH!';
+  if (fighter.id === 'wonder-woman') return 'CLANG!';
+  if (fighter.id === 'vision' || fighter.id === 'martian-manhunter')
+    return 'ZAP!';
   if (fighter.id === 'doom') return slot === 'light_attack' ? 'CLANK!' : 'DOOM!';
   if (fighter.id === 'cyclops' || fighter.id === 'flash') return 'ZAP!';
   if (fighter.id === 'torch') return 'BURN!';
@@ -503,6 +640,17 @@ function buildMoveStateData(
           : 17;
   const hitstunFrames = blockstunFrames + (isLauncher ? 12 : isSuper ? 16 : 5);
 
+  const hasExtendedWeapon =
+    fighter.id === 'aquaman' ||
+    fighter.id === 'wonder-woman' ||
+    fighter.id === 'nightcrawler' ||
+    fighter.id === 'martian-manhunter';
+  const hasClawOrTitanReach =
+    fighter.id === 'wolverine' ||
+    fighter.id === 'hulk' ||
+    fighter.id === 'doomsday' ||
+    fighter.id === 'bane';
+
   const hitboxes: NormalizedBox[] = [];
   if (isLight) {
     hitboxes.push({
@@ -511,8 +659,8 @@ function buildMoveStateData(
       label: '5L HIT',
       x: 0.14,
       y: -0.7,
-      w: 0.34,
-      h: 0.18,
+      w: hasExtendedWeapon ? 0.42 : hasClawOrTitanReach ? 0.39 : 0.34,
+      h: 0.19,
     });
   } else if (isHeavy) {
     hitboxes.push({
@@ -521,8 +669,8 @@ function buildMoveStateData(
       label: '5H HIT',
       x: 0.16,
       y: -0.74,
-      w: 0.46,
-      h: 0.28,
+      w: hasExtendedWeapon ? 0.6 : hasClawOrTitanReach ? 0.54 : 0.46,
+      h: 0.3,
     });
   } else if (isLauncher) {
     hitboxes.push({
@@ -531,8 +679,8 @@ function buildMoveStateData(
       label: '2H LAUNCH',
       x: 0.12,
       y: -1.04,
-      w: 0.38,
-      h: 0.56,
+      w: hasExtendedWeapon ? 0.46 : 0.38,
+      h: 0.58,
     });
   } else if (isSuper) {
     const isFullBeam =
@@ -543,27 +691,38 @@ function buildMoveStateData(
       label: 'LV.3 HYPER HIT',
       x: 0.14,
       y: -0.96,
-      w: isFullBeam ? 2.2 : 1.05,
-      h: 0.78,
+      w: isFullBeam ? 2.48 : 1.15,
+      h: 0.82,
     });
   } else {
     const isDive =
       move.id.includes('dive') ||
       move.id.includes('slam') ||
-      move.id.includes('blitz');
+      move.id.includes('blitz') ||
+      move.id.includes('leap') ||
+      move.id.includes('swing');
     const isUpper =
       move.id.includes('upper') ||
       move.id.includes('vortex') ||
-      move.id.includes('tornado');
-    const isBeam = projectile?.kind === 'beam';
+      move.id.includes('tornado') ||
+      move.id.includes('sting') ||
+      move.id.includes('ascend');
+    const isBeam =
+      projectile?.kind === 'beam' || projectile?.kind === 'golden-lasso';
     hitboxes.push({
       id: `${move.id}-spec-hit`,
       kind: 'hit',
       label: `${move.input} HIT`,
       x: isDive ? 0.1 : 0.16,
       y: isUpper ? -1.02 : isDive ? -0.52 : -0.76,
-      w: isBeam ? 1.85 : 0.56,
-      h: isUpper ? 0.64 : 0.34,
+      w: isBeam
+        ? projectile?.kind === 'golden-lasso'
+          ? 1.4
+          : 1.85
+        : hasExtendedWeapon || hasClawOrTitanReach
+          ? 0.66
+          : 0.56,
+      h: isUpper ? 0.64 : 0.36,
     });
   }
 

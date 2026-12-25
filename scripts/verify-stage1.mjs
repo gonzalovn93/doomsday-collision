@@ -28,6 +28,16 @@ const EXPECTED_FIGHTERS = [
   { id: 'supergirl', name: 'Supergirl', team: 'dc' },
   { id: 'green-lantern', name: 'Green Lantern', team: 'dc' },
   { id: 'flash', name: 'The Flash', team: 'dc' },
+  { id: 'nightcrawler', name: 'Nightcrawler', team: 'marvel' },
+  { id: 'hulk', name: 'Hulk', team: 'marvel' },
+  { id: 'vision', name: 'Vision', team: 'marvel' },
+  { id: 'wolverine', name: 'Wolverine', team: 'marvel' },
+  { id: 'spider-man', name: 'Spider-Man', team: 'marvel' },
+  { id: 'doomsday', name: 'Doomsday', team: 'dc' },
+  { id: 'bane', name: 'Bane', team: 'dc' },
+  { id: 'martian-manhunter', name: 'Martian Manhunter', team: 'dc' },
+  { id: 'aquaman', name: 'Aquaman', team: 'dc' },
+  { id: 'wonder-woman', name: 'Wonder Woman', team: 'dc' },
 ];
 
 function findLocalBrowserExecutable() {
@@ -259,17 +269,23 @@ async function main() {
       }
     }
     console.log(
-      '[OK] All 10 fighters rendered cleanly with full movesets, 4-swatch palettes, portraits & cel-ink layers',
+      '[OK] All 20 fighters rendered cleanly with full movesets, 4-swatch palettes, portraits & cel-ink layers',
     );
 
-    // Capture Batman, Magneto, The Flash, Human Torch, Sentry (Neutral) & Cyclops inspector screenshots
+    // Capture Wave 1 & ALL 10 Wave 2 inspector screenshots for visual audit
     for (const shotId of [
       'batman',
       'magneto',
-      'flash',
-      'torch',
-      'sentry',
-      'cyclops',
+      'nightcrawler',
+      'hulk',
+      'vision',
+      'wolverine',
+      'spider-man',
+      'doomsday',
+      'bane',
+      'martian-manhunter',
+      'aquaman',
+      'wonder-woman',
     ]) {
       await page.click(`[data-testid="roster-card-${shotId}"]`);
       await page.waitForTimeout(130);
@@ -366,7 +382,7 @@ async function main() {
       }
     }
     console.log(
-      `[OK] Silhouette distinctiveness audit passed across all 45 fighter pairs (Max IoU = ${maxIoU.toFixed(3)} on ${maxPair})`,
+      `[OK] Silhouette distinctiveness audit passed across all ${(EXPECTED_FIGHTERS.length * (EXPECTED_FIGHTERS.length - 1)) / 2} fighter pairs (Max IoU = ${maxIoU.toFixed(3)} on ${maxPair})`,
     );
 
     // Capture Silhouette Check screenshot on Human Torch or Sinestro
@@ -385,14 +401,14 @@ async function main() {
     const marvelCount = await page
       .locator('[data-testid^="roster-card-"]')
       .count();
-    if (marvelCount !== 5) {
-      throw new Error(`Team Marvel filter expected 5 fighters, got ${marvelCount}`);
+    if (marvelCount !== 10) {
+      throw new Error(`Team Marvel filter expected 10 fighters, got ${marvelCount}`);
     }
 
     await page.click('[data-testid="mode-dc"]');
     const dcCount = await page.locator('[data-testid^="roster-card-"]').count();
-    if (dcCount !== 5) {
-      throw new Error(`Team DC filter expected 5 fighters, got ${dcCount}`);
+    if (dcCount !== 10) {
+      throw new Error(`Team DC filter expected 10 fighters, got ${dcCount}`);
     }
 
     await page.click('[data-testid="mode-compare"]');

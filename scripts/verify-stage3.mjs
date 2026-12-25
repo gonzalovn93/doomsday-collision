@@ -28,6 +28,16 @@ const ALL_FIGHTER_IDS = [
   'supergirl',
   'green-lantern',
   'flash',
+  'nightcrawler',
+  'hulk',
+  'vision',
+  'wolverine',
+  'spider-man',
+  'doomsday',
+  'bane',
+  'martian-manhunter',
+  'aquaman',
+  'wonder-woman',
 ];
 
 const ALL_18_STATES = [
@@ -145,6 +155,15 @@ async function readCanvasDataset(page) {
   }));
 }
 
+async function waitForRafPaint(page) {
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+  );
+}
+
 function assertAnatomicalJointClamps(dataset, contextLabel) {
   const fFore = Number(dataset.frontForearmDeg);
   const bFore = Number(dataset.backForearmDeg);
@@ -241,7 +260,7 @@ async function main() {
 
       for (const stId of ALL_18_STATES) {
         await page.click(`[data-testid="motion-state-${stId}"]`);
-        await page.waitForTimeout(18);
+        await waitForRafPaint(page);
 
         const d0 = await readCanvasDataset(page);
         if (d0.activeFighter !== fId || d0.activeState !== stId) {
@@ -259,7 +278,7 @@ async function main() {
           }
 
           await page.locator('.frame-brick.is-active-hit').first().click();
-          await page.waitForTimeout(22);
+          await waitForRafPaint(page);
 
           const dAct = await readCanvasDataset(page);
           if (dAct.activePhase !== 'active' || Number(dAct.hitboxCount) < 1) {
@@ -270,7 +289,7 @@ async function main() {
           assertAnatomicalJointClamps(dAct, `${fId}/${stId}@active`);
 
           await page.locator('.frame-brick.is-recovery').last().click();
-          await page.waitForTimeout(18);
+          await waitForRafPaint(page);
 
           const dRec = await readCanvasDataset(page);
           if (dRec.activePhase !== 'recovery') {
@@ -303,7 +322,7 @@ async function main() {
             const cellLoc = page.locator(`[data-testid="frame-cell-${midIdx}"]`);
             if ((await cellLoc.count()) > 0) {
               await cellLoc.click();
-              await page.waitForTimeout(16);
+              await waitForRafPaint(page);
               const dMid = await readCanvasDataset(page);
               assertAnatomicalJointClamps(dMid, `${fId}/${stId}@f${midIdx}`);
             }
@@ -326,6 +345,33 @@ async function main() {
     }
     console.log(
       `[OK] All ${ALL_FIGHTER_IDS.length} fighters × ${ALL_18_STATES.length} states = ${verifiedCombos} animations verified (0 dislocated elbows/knees, valid startup/active/recovery & collision boxes)`,
+    );
+
+    // Capture Nightcrawler Disappearing BAMF! Teleportation screenshots while frame-paused (boxes briefly hidden for unobstructed VFX audit)!
+    await page.selectOption(
+      '[data-testid="motion-backdrop-select"]',
+      'xmansion-rift',
+    );
+    await page.click('[data-testid="motion-fighter-nightcrawler"]');
+    await page.click('[data-testid="motion-state-special_3"]');
+    await page.keyboard.press('b');
+    await waitForRafPaint(page);
+    await page.locator('[data-testid="frame-cell-6"]').click();
+    await waitForRafPaint(page);
+    await page.screenshot({
+      path: path.join(screenshotDir, 'stage3-nightcrawler-bamf-vanish.png'),
+      fullPage: false,
+    });
+    await page.locator('.frame-brick.is-active-hit').first().click();
+    await waitForRafPaint(page);
+    await page.screenshot({
+      path: path.join(screenshotDir, 'stage3-nightcrawler-bamf-reappear.png'),
+      fullPage: false,
+    });
+    await page.keyboard.press('b');
+    await waitForRafPaint(page);
+    console.log(
+      '[OK] Nightcrawler BAMF! disappearing teleportation & reappearance frames captured',
     );
 
     // =========================================================================
@@ -366,6 +412,51 @@ async function main() {
     }
     console.log(
       `[OK] Cyclops Optic Blast locked directly to Ruby Visor (|beamY - visorY| = ${visorDeltaY.toFixed(2)}px)`,
+    );
+
+    // 2A-2. Vision Solar Jewel Beam Forehead-Gem Alignment Audit (|beamY - foreheadGemY| <= 4.0px!)
+    await page.click('[data-testid="motion-fighter-vision"]');
+    await page.click('[data-testid="motion-state-special_1"]');
+    await page.click('[data-testid="dummy-dist-mid"]');
+    const beforeVis = Number((await readCanvasDataset(page)).confirmedHits);
+    await page.click('[data-testid="trigger-dummy-attack"]');
+    await page.waitForTimeout(260);
+    const visData = await readCanvasDataset(page);
+    const gemDeltaY = Math.abs(
+      Number(visData.lastProjY) - Number(visData.foreheadGemY),
+    );
+    if (gemDeltaY > 4.0) {
+      throw new Error(
+        `Vision Solar Jewel Beam Y (${visData.lastProjY}) misaligned from forehead gem Y (${visData.foreheadGemY}) by ${gemDeltaY.toFixed(1)}px!`,
+      );
+    }
+    await page.screenshot({
+      path: path.join(screenshotDir, 'stage3-vision-solar-jewel-beam.png'),
+      fullPage: false,
+    });
+    await page.waitForTimeout(220);
+    if (Number((await readCanvasDataset(page)).confirmedHits) <= beforeVis) {
+      throw new Error('Vision Solar Jewel Beam did not hit Training Dummy!');
+    }
+    console.log(
+      `[OK] Vision Solar Jewel Beam locked directly to Forehead Gem (|beamY - foreheadGemY| = ${gemDeltaY.toFixed(2)}px)`,
+    );
+
+    // 2A-3. Vision Level-3 Super (Synthezoid Singularity) — Hits at CLOSE, MID, AND FAR!
+    await page.click('[data-testid="motion-state-super_lv3"]');
+    for (const dist of ['close', 'mid', 'far']) {
+      await page.click(`[data-testid="dummy-dist-${dist}"]`);
+      const beforeVisSuper = Number((await readCanvasDataset(page)).confirmedHits);
+      await page.click('[data-testid="trigger-dummy-attack"]');
+      await page.waitForTimeout(480);
+      if (Number((await readCanvasDataset(page)).confirmedHits) <= beforeVisSuper) {
+        throw new Error(
+          `Vision Level-3 Super failed to hit Dummy at ${dist.toUpperCase()} distance!`,
+        );
+      }
+    }
+    console.log(
+      '[OK] Vision Level-3 Super (Synthezoid Singularity) forehead-gem beam hits at CLOSE, MID, and FAR',
     );
 
     // 2B. Magneto Hand-Spawned EM Disruptor & Hyper Grav Sphere Audit
