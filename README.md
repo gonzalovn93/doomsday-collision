@@ -4,6 +4,29 @@
 
 Stylized 60 FPS 2D comic-ink arcade fighting game & 4-stage interactive studio suite inspired by *Marvel vs. Capcom 2* and *Guilty Gear Strive*. Built from scratch in **React 19, TypeScript, HTML5 Canvas 2D, and procedural Web Audio** — zero external sprite sheets or audio files.
 
+![DOOMSDAY COLLISION 2v2 Tag-Team Assist Gameplay](./docs/showcase/combat-2v2.png)
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="./docs/showcase/roster-32-fighters.png" alt="32-Fighter Roster and 4 Arenas" />
+      <br /><sub><b>32-Fighter Roster (Waves 1–3)</b> — 16 Marvel vs. 16 DC + 4 five-layer parallax arenas</sub>
+    </td>
+    <td width="50%">
+      <img src="./docs/showcase/super-cutin.png" alt="Level-3 Hyper Combo Cut-In" />
+      <br /><sub><b>Lv.3 Hyper Combo Cut-In</b> — 50-frame cinematic freeze finisher</sub>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2">
+      <img src="./docs/showcase/training-hitboxes.png" alt="Training Mode Hitboxes and Frame Data HUD" />
+      <br /><sub><b>Training Mode</b> — Live Startup/Active/Recovery frame-data HUD, Head/Torso/Legs hitboxes & hurtboxes, and infinite 3-bar Hyper Meter</sub>
+    </td>
+  </tr>
+</table>
+
 ---
 
 ## 32-Fighter Roster (Waves 1–3 — 16 Marvel vs. 16 DC)
