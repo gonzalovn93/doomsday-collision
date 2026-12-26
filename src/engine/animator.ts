@@ -167,6 +167,19 @@ function resolveSignatureFrontHand(
   if (fighter.id === 'nightcrawler') return 'sabre-grip';
   if (fighter.id === 'aquaman') return 'trident-grip';
   if (fighter.id === 'wonder-woman') return 'sword-grip';
+  if (fighter.id === 'namor') return 'neptune-spear';
+  if (fighter.id === 'thor') return 'mjolnir-grip';
+  if (fighter.id === 'iron-man') return 'repulsor-palm';
+  if (fighter.id === 'deathstroke') return 'promethium-sword';
+  if (fighter.id === 'nightwing') return 'escrima-stick';
+  if (fighter.id === 'zatanna') return 'magic-wand';
+  if (fighter.id === 'sinestro') return 'fear-ring-thrust';
+  if (
+    fighter.id === 'storm' ||
+    fighter.id === 'scarlet-witch' ||
+    fighter.id === 'venom'
+  )
+    return 'claw';
   if (fighter.id === 'spider-man' && fallback !== 'fist') return 'web-thwip';
   return fallback;
 }
@@ -177,6 +190,14 @@ function resolveSignatureBackHand(
 ): IdlePosePreset['backHandStyle'] {
   if (fighter.id === 'wolverine') return 'adamantium-claws';
   if (fighter.id === 'wonder-woman') return 'shield-brace';
+  if (fighter.id === 'nightwing') return 'escrima-stick';
+  if (fighter.id === 'iron-man') return 'repulsor-palm';
+  if (
+    fighter.id === 'storm' ||
+    fighter.id === 'scarlet-witch' ||
+    fighter.id === 'venom'
+  )
+    return 'claw';
   return fallback;
 }
 
@@ -437,11 +458,14 @@ export function sampleFighterAnimation(
       bamfDepartureOffsetX_U = 0.32 * vanish;
     }
     if (
-      (fighter.id === 'vision' || fighter.id === 'martian-manhunter') &&
+      (fighter.id === 'vision' ||
+        fighter.id === 'martian-manhunter' ||
+        fighter.id === 'scarlet-witch' ||
+        fighter.id === 'zatanna') &&
       frameIndex >= 1 &&
       frameIndex <= 12
     ) {
-      phaseAlpha = 0.44;
+      phaseAlpha = 0.42;
     }
   } else if (stateId === 'jump') {
     if (frameIndex < 4) {
@@ -853,13 +877,48 @@ export function sampleFighterAnimation(
       }
       capeImpulseX = 0.28;
     } else if (
-      moveId === 'vision-density-phase' ||
-      moveId === 'mm-martian-phase'
+      moveId === 'ironman-unibeam' ||
+      moveId === 'ironman-proton-cannon' ||
+      moveId === 'shazam-living-lightning'
     ) {
-      // Translucent Holographic Density / Martian Phase Shift -> Solid Counter Strike!
-      phaseAlpha = frameIndex < sEnd + 3 ? 0.46 : 1.0;
+      // Unobstructed Chest-Beam Projection (Arms thrown back/open so Arc Reactor & Golden Bolt fire cleanly!)
+      frontHandStyle = resolveSignatureFrontHand(fighter, 'open');
+      backHandStyle = resolveSignatureBackHand(fighter, 'open');
+      stanceWidthMult = 1.2;
+      if (stateId === 'super_lv3') {
+        chargeAuraAlpha = frameIndex < sEnd ? 0.95 : 0.65;
+      }
+      windup = makeTargetKey(idleKey, {
+        torso: 10,
+        head: 6,
+        fUp: -48,
+        fFore: -96,
+        bUp: -38,
+        bFore: -92,
+        rootX: -0.04,
+      });
+      strike = makeTargetKey(idleKey, {
+        torso: -10,
+        head: -6,
+        fUp: 34,
+        fFore: -38,
+        bUp: 46,
+        bFore: -32,
+        rootX: 0.08,
+        sqX: 1.04,
+        sqY: 0.96,
+      });
+      capeImpulseX = 0.34;
+    } else if (
+      moveId === 'vision-density-phase' ||
+      moveId === 'mm-martian-phase' ||
+      moveId === 'wanda-astral-shift' ||
+      moveId === 'zatanna-tah-teleport'
+    ) {
+      // Translucent Holographic / Martian / Chaos / Stage-Mirage Phase Shift -> Solid Counter Strike!
+      phaseAlpha = frameIndex < sEnd + 3 ? 0.38 : 1.0;
       slashKind = 'heavy';
-      frontHandStyle = 'open';
+      frontHandStyle = resolveSignatureFrontHand(fighter, 'open');
       windup = makeTargetKey(idleKey, {
         torso: 6,
         head: -2,
@@ -882,7 +941,16 @@ export function sampleFighterAnimation(
     } else if (
       moveId === 'wolverine-tornado-claw' ||
       moveId === 'spidey-spider-sting' ||
-      moveId === 'ww-themyscira-ascend'
+      moveId === 'ww-themyscira-ascend' ||
+      moveId === 'namor-winged-ascend' ||
+      moveId === 'thor-mighty-hurricane' ||
+      moveId === 'ironman-afterburner-rise' ||
+      moveId === 'deathstroke-sword-flip' ||
+      moveId === 'nightwing-flip-kick' ||
+      moveId === 'zatanna-spire-ascend' ||
+      moveId === 'shazam-mercury-upper' ||
+      moveId === 'black-adam-storm-cage' ||
+      moveId === 'sinestro-arachnid-sting'
     ) {
       // Invincible Rising Anti-Air Corkscrew Uppercut!
       legMode = 'fk-free';
@@ -1049,7 +1117,13 @@ export function sampleFighterAnimation(
           sqX: 1.03,
           sqY: 0.97,
         });
-      } else if (fighter.id === 'doom' || fighter.id === 'magneto') {
+      } else if (
+        fighter.id === 'doom' ||
+        fighter.id === 'magneto' ||
+        fighter.id === 'storm' ||
+        fighter.id === 'scarlet-witch' ||
+        fighter.id === 'black-adam'
+      ) {
         // Imperious Twin-Gauntlet / Twin-Palm Forward Rift Projection!
         windup = makeTargetKey(idleKey, {
           torso: -14,
@@ -1520,6 +1594,150 @@ export function renderActiveProjectileVfx(
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+  } else if (proj.kind === 'mjolnir-throw') {
+    // Thor Spinning Enchanted Uru Hammer MJOLNIR + Trailing Bifrost Lightning!
+    const cx = proj.x + proj.facing * (proj.widthPx * 0.46);
+    const hw = proj.widthPx * 0.56 * Math.min(1.2, vfxScale);
+    const hh = proj.heightPx * 0.78 * Math.min(1.2, vfxScale);
+
+    ctx.strokeStyle = proj.secondaryHex;
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(cx - proj.facing * hw * 1.35, proj.y - 8);
+    ctx.lineTo(cx - proj.facing * hw * 0.65, proj.y + 7);
+    ctx.lineTo(cx, proj.y);
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx, proj.y);
+    ctx.rotate(proj.ageFrames * 0.68 * proj.facing);
+    ctx.strokeStyle = '#5C3317';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, hh * 0.85);
+    ctx.stroke();
+
+    ctx.fillStyle = proj.primaryHex;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(-hw * 0.5, -hh * 0.45, hw, hh * 0.68, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  } else if (proj.kind === 'chaos-hex-orb') {
+    // Scarlet Witch Rotating Dual Octagonal Darkhold Chaos Hex Sphere!
+    const cx = proj.x + proj.facing * (proj.widthPx * 0.45);
+    const r = Math.min(proj.widthPx, proj.heightPx) * 0.48 * Math.min(1.2, vfxScale);
+
+    for (const [mult, spin, col] of [
+      [1.0, 0.22, proj.primaryHex],
+      [0.64, -0.34, '#FFB2C4'],
+    ] as const) {
+      ctx.save();
+      ctx.translate(cx, proj.y);
+      ctx.rotate(proj.ageFrames * spin);
+      ctx.fillStyle = mult === 1.0 ? 'rgba(46, 13, 28, 0.72)' : 'rgba(255, 23, 68, 0.55)';
+      ctx.strokeStyle = col;
+      ctx.lineWidth = mult === 1.0 ? 3.4 : 2.2;
+      ctx.beginPath();
+      for (let i = 0; i < 8; i += 1) {
+        const a = (i / 8) * Math.PI * 2;
+        const px = Math.cos(a) * r * mult;
+        const py = Math.sin(a) * r * mult;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+  } else if (proj.kind === 'symbiote-fang') {
+    // Venom Lunging Snapping Obsidian-and-White Symbiote Jaw Wave!
+    const cx = proj.x + proj.facing * (proj.widthPx * 0.46);
+    const w = proj.widthPx * Math.min(1.22, vfxScale);
+    const h = proj.heightPx * Math.min(1.22, vfxScale);
+
+    ctx.save();
+    ctx.translate(cx, proj.y);
+    ctx.scale(proj.facing, 1);
+    ctx.fillStyle = proj.primaryHex;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3.4;
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.48, -h * 0.36);
+    ctx.quadraticCurveTo(w * 0.12, -h * 0.58, w * 0.48, -h * 0.16);
+    ctx.lineTo(w * 0.08, 0);
+    ctx.lineTo(w * 0.48, h * 0.18);
+    ctx.quadraticCurveTo(w * 0.12, h * 0.58, -w * 0.48, h * 0.36);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Wicked razor white symbiote fangs lining upper & lower maw!
+    ctx.fillStyle = proj.secondaryHex;
+    for (const fx of [0.05, 0.22, 0.38]) {
+      ctx.beginPath();
+      ctx.moveTo(w * (fx - 0.05), -h * 0.28);
+      ctx.lineTo(w * fx, -h * 0.05);
+      ctx.lineTo(w * (fx + 0.05), -h * 0.24);
+      ctx.moveTo(w * (fx - 0.05), h * 0.28);
+      ctx.lineTo(w * fx, h * 0.05);
+      ctx.lineTo(w * (fx + 0.05), h * 0.24);
+      ctx.fill();
+    }
+    ctx.restore();
+  } else if (proj.kind === 'arcana-cards') {
+    // Zatanna Swirling Backward-Spell Royal Flush Playing Cards & Starlight!
+    const cx = proj.x + proj.facing * (proj.widthPx * 0.45);
+    const cardW = proj.widthPx * 0.32;
+    const cardH = proj.heightPx * 0.64;
+    for (const idx of [-1, 0, 1]) {
+      ctx.save();
+      ctx.translate(cx + idx * cardW * 0.55, proj.y + idx * 6);
+      ctx.rotate(proj.ageFrames * 0.28 + idx * 0.45);
+      ctx.fillStyle = '#F5F7FF';
+      ctx.strokeStyle = proj.primaryHex;
+      ctx.lineWidth = 2.6;
+      ctx.fillRect(-cardW * 0.5, -cardH * 0.5, cardW, cardH);
+      ctx.strokeRect(-cardW * 0.5, -cardH * 0.5, cardW, cardH);
+      ctx.fillStyle = idx === 0 ? '#E01E42' : proj.secondaryHex;
+      ctx.beginPath();
+      ctx.arc(0, 0, cardW * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  } else if (proj.kind === 'fear-sawblade') {
+    // Sinestro Spinning 14-Tooth Qwardian Yellow Fear Hard-Light Buzzsaw!
+    const cx = proj.x + proj.facing * (proj.widthPx * 0.45);
+    const r = Math.min(proj.widthPx, proj.heightPx) * 0.48 * Math.min(1.2, vfxScale);
+    ctx.save();
+    ctx.translate(cx, proj.y);
+    ctx.rotate(proj.ageFrames * 0.55 * proj.facing);
+    ctx.fillStyle = 'rgba(255, 230, 0, 0.36)';
+    ctx.strokeStyle = proj.primaryHex;
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    for (let i = 0; i < 14; i += 1) {
+      const a = (i / 14) * Math.PI * 2;
+      const rad = i % 2 === 0 ? r : r * 0.66;
+      const px = Math.cos(a) * rad;
+      const py = Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = proj.secondaryHex;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
   } else if (proj.kind === 'construct-hammer') {
     const cx = proj.x + proj.facing * (proj.widthPx * 0.46);
     const w = proj.widthPx * Math.min(1.2, vfxScale);

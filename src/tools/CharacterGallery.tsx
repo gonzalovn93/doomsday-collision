@@ -44,15 +44,19 @@ const QUICK_REVIEW_TAGS = [
 
 const RIVALRY_PRESETS: Array<{ label: string; p1: string; p2: string }> = [
   { label: 'Doom vs. Batman', p1: 'doom', p2: 'batman' },
+  { label: 'Thor vs. Shazam', p1: 'thor', p2: 'shazam' },
+  { label: 'Namor vs. Aquaman', p1: 'namor', p2: 'aquaman' },
+  { label: 'Storm vs. Black Adam', p1: 'storm', p2: 'black-adam' },
+  { label: 'Scarlet Witch vs. Zatanna', p1: 'scarlet-witch', p2: 'zatanna' },
+  { label: 'Iron Man vs. Sinestro', p1: 'iron-man', p2: 'sinestro' },
+  { label: 'Venom vs. Bane', p1: 'venom', p2: 'bane' },
+  { label: 'Nightcrawler vs. Deathstroke', p1: 'nightcrawler', p2: 'deathstroke' },
+  { label: 'Spider-Man vs. Nightwing', p1: 'spider-man', p2: 'nightwing' },
   { label: 'Hulk vs. Doomsday', p1: 'hulk', p2: 'doomsday' },
-  { label: 'Wolverine vs. Bane', p1: 'wolverine', p2: 'bane' },
+  { label: 'Wolverine vs. Wonder Woman', p1: 'wolverine', p2: 'wonder-woman' },
   { label: 'Vision vs. Martian Manhunter', p1: 'vision', p2: 'martian-manhunter' },
-  { label: 'Spider-Man vs. Wonder Woman', p1: 'spider-man', p2: 'wonder-woman' },
-  { label: 'Nightcrawler vs. Aquaman', p1: 'nightcrawler', p2: 'aquaman' },
   { label: 'Magneto vs. Superman', p1: 'magneto', p2: 'superman' },
   { label: 'Human Torch vs. The Flash', p1: 'torch', p2: 'flash' },
-  { label: 'Sentry vs. Supergirl', p1: 'sentry', p2: 'supergirl' },
-  { label: 'Cyclops vs. Green Lantern', p1: 'cyclops', p2: 'green-lantern' },
 ];
 
 const STAT_KEYS: Array<{ key: keyof FighterStats; label: string }> = [

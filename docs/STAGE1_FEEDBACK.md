@@ -1,6 +1,6 @@
 # DOOMSDAY COLLISION: MARVEL vs. DC — Stage 1 Character Review & Sign-Off
 
-> **Status:** Awaiting Creative Director Inspection in `CharacterGallery` (20-Fighter Roster: 10 Marvel vs. 10 DC)
+> **Status:** Awaiting Creative Director Inspection in `CharacterGallery` (32-Fighter Roster: 16 Marvel vs. 16 DC)
 > **Export Tip:** Use the **"Approve Fighter / Add Design Note"** panel and click **"Save STAGE1_FEEDBACK.md"** in the live viewer (`http://localhost:5188/?studio=1`) to overwrite this file automatically.
 
 | # | Fighter | Team | Edition | Review Status | Design Notes |
@@ -25,3 +25,15 @@
 | 18 | **Martian Manhunter** | DC | Justice League Watchtower Edition (2026) | `PENDING` | — |
 | 19 | **Aquaman** | DC | King of Atlantis Edition (2026) | `PENDING` | — |
 | 20 | **Wonder Woman** | DC | Paradise Lost / Mythic Edition (2026) | `PENDING` | — |
+| 21 | **Namor** | Marvel | Avengers: Doomsday // Sub-Mariner (2026) | `PENDING` | — |
+| 22 | **Storm** | Marvel | X-Men ’97 // Omega Weather Goddess (2026) | `PENDING` | — |
+| 23 | **Thor** | Marvel | Avengers: Doomsday // All-Father Thunder (2026) | `PENDING` | — |
+| 24 | **Scarlet Witch** | Marvel | Avengers: Doomsday // Nexus Chaos Witch (2026) | `PENDING` | — |
+| 25 | **Iron Man** | Marvel | Bleeding Edge // Modular Mark LXXXV (2026) | `PENDING` | — |
+| 26 | **Venom** | Marvel | Lethal Protector // Klyntar Symbiote (2026) | `PENDING` | — |
+| 27 | **Deathstroke** | DC | DCU: The Terminator // Promethium Tactician (2026) | `PENDING` | — |
+| 28 | **Nightwing** | DC | DCU: Blüdhaven Acrobat // Finger-Stripes Edition (2026) | `PENDING` | — |
+| 29 | **Zatanna** | DC | Justice League Dark // Homo Magi Headliner (2026) | `PENDING` | — |
+| 30 | **Shazam** | DC | World’s Mightiest Mortal // Rock of Eternity (2026) | `PENDING` | — |
+| 31 | **Black Adam** | DC | DCU: Sovereign of Kahndaq // Six Egyptian Gods (2026) | `PENDING` | — |
+| 32 | **Sinestro** | DC | Sinestro Corps War // Master of Fear (2026) | `PENDING` | — |

@@ -435,16 +435,25 @@ function classifyProjectileSound(
     kind === 'nova-burst' ||
     kind === 'bamf-smoke' ||
     kind === 'gamma-wave' ||
-    kind === 'tidal-wave'
+    kind === 'tidal-wave' ||
+    kind === 'symbiote-fang'
   )
     return 'fire';
   if (
     kind === 'construct-hammer' ||
     kind === 'construct-turret' ||
-    kind === 'golden-lasso'
+    kind === 'golden-lasso' ||
+    kind === 'chaos-hex-orb' ||
+    kind === 'arcana-cards' ||
+    kind === 'fear-sawblade'
   )
     return 'construct';
-  if (kind === 'lightning-spear' || kind === 'magnetic-orb') return 'electric';
+  if (
+    kind === 'lightning-spear' ||
+    kind === 'magnetic-orb' ||
+    kind === 'mjolnir-throw'
+  )
+    return 'electric';
   return 'blade';
 }
 
@@ -494,7 +503,11 @@ function startFighterMove(
     moveId === 'hulk-gamma-charge' ||
     moveId === 'doomsday-extinction-stampede' ||
     moveId === 'bane-venom-lariat' ||
-    moveId === 'ww-aegis-charge'
+    moveId === 'ww-aegis-charge' ||
+    moveId === 'thor-mighty-smash' ||
+    moveId === 'venom-venom-fang' ||
+    moveId === 'shazam-atlas-torpedo' ||
+    moveId === 'black-adam-kahndaq-dive'
   ) {
     f.superArmorHitsLeft = 1;
     f.vxU = f.facing * 0.044;
@@ -508,7 +521,12 @@ function startFighterMove(
       moveId.includes('phase') ||
       moveId.includes('dive') ||
       moveId.includes('slam') ||
-      moveId.includes('leap'))
+      moveId.includes('leap') ||
+      moveId.includes('lightning-attack') ||
+      moveId.includes('sword-spin') ||
+      moveId.includes('escrima-fury') ||
+      moveId.includes('astral-shift') ||
+      moveId.includes('tah-teleport'))
   ) {
     f.vxU = f.facing * 0.038;
   } else if (nextState === 'heavy_attack' || nextState === 'launcher') {

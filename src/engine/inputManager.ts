@@ -7,6 +7,23 @@ export interface ConnectedGamepadInfo {
   p2Name: string;
 }
 
+export type P1KeyboardPreset = 'auto' | 'arrows-asd' | 'wasd-uio';
+
+const P1_KB_PRESET_STORAGE_KEY = 'doomsday_p1_kb_preset';
+
+function readStoredP1Preset(): P1KeyboardPreset {
+  if (typeof window === 'undefined') return 'auto';
+  try {
+    const raw = window.localStorage.getItem(P1_KB_PRESET_STORAGE_KEY);
+    if (raw === 'arrows-asd' || raw === 'wasd-uio' || raw === 'auto') {
+      return raw;
+    }
+  } catch {
+    // Ignore storage access errors in restricted contexts
+  }
+  return 'auto';
+}
+
 function mergeInputs(
   a: PlayerInputSnapshot,
   b: PlayerInputSnapshot,
@@ -69,7 +86,36 @@ function pollSingleGamepad(gp: Gamepad | null | undefined): PlayerInputSnapshot 
 
 export class ArcadeInputManager {
   private heldCodes = new Set<string>();
+  private latchedCodes = new Set<string>();
   private attached = false;
+  private preset: P1KeyboardPreset = readStoredP1Preset();
+  private autoMoveCluster: 'arrows' | 'wasd' = 'wasd';
+
+  public getPreset(): P1KeyboardPreset {
+    return this.preset;
+  }
+
+  public setPreset(next: P1KeyboardPreset): void {
+    this.preset = next;
+    if (next === 'arrows-asd') {
+      this.autoMoveCluster = 'arrows';
+    } else if (next === 'wasd-uio') {
+      this.autoMoveCluster = 'wasd';
+    }
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem(P1_KB_PRESET_STORAGE_KEY, next);
+      } catch {
+        // Ignore storage write errors
+      }
+    }
+  }
+
+  public getEffectiveCluster(): 'arrows' | 'wasd' {
+    if (this.preset === 'arrows-asd') return 'arrows';
+    if (this.preset === 'wasd-uio') return 'wasd';
+    return this.autoMoveCluster;
+  }
 
   private onKeyDown = (e: KeyboardEvent) => {
     const target = e.target as HTMLElement | null;
@@ -90,7 +136,30 @@ export class ArcadeInputManager {
     ) {
       e.preventDefault();
     }
+    if (
+      e.code === 'ArrowUp' ||
+      e.code === 'ArrowDown' ||
+      e.code === 'ArrowLeft' ||
+      e.code === 'ArrowRight'
+    ) {
+      this.autoMoveCluster = 'arrows';
+    } else if (
+      e.code === 'KeyW' ||
+      e.code === 'KeyU' ||
+      e.code === 'KeyI' ||
+      e.code === 'KeyO' ||
+      e.code === 'KeyJ' ||
+      e.code === 'KeyY' ||
+      e.code === 'KeyH' ||
+      e.code === 'KeyK' ||
+      e.code === 'KeyL'
+    ) {
+      this.autoMoveCluster = 'wasd';
+    }
     this.heldCodes.add(e.code);
+    if (!e.repeat) {
+      this.latchedCodes.add(e.code);
+    }
   };
 
   private onKeyUp = (e: KeyboardEvent) => {
@@ -99,6 +168,7 @@ export class ArcadeInputManager {
 
   private onBlur = () => {
     this.heldCodes.clear();
+    this.latchedCodes.clear();
   };
 
   public attach(): void {
@@ -120,6 +190,7 @@ export class ArcadeInputManager {
 
   public clearKeys(): void {
     this.heldCodes.clear();
+    this.latchedCodes.clear();
   }
 
   public getGamepadStatus(): ConnectedGamepadInfo {
@@ -149,27 +220,52 @@ export class ArcadeInputManager {
     p1: PlayerInputSnapshot;
     p2: PlayerInputSnapshot;
   } {
-    const has = (code: string) => this.heldCodes.has(code);
+    const has = (code: string) =>
+      this.heldCodes.has(code) || this.latchedCodes.has(code);
 
-    // P1 Primary WASD + U/I/O/J/K/L (+ Arrow Keys & Z/X/C/V/B/Space convenience when 1-Player!)
-    const p1Kb: PlayerInputSnapshot = {
-      left: has('KeyA') || (!isLocalTwoPlayer && has('ArrowLeft')),
-      right: has('KeyD') || (!isLocalTwoPlayer && has('ArrowRight')),
-      up: has('KeyW') || (!isLocalTwoPlayer && has('ArrowUp')),
-      down: has('KeyS') || (!isLocalTwoPlayer && has('ArrowDown')),
-      light: has('KeyU') || (!isLocalTwoPlayer && has('KeyZ')),
-      heavy: has('KeyI') || (!isLocalTwoPlayer && has('KeyX')),
-      launcher: has('KeyO') || (!isLocalTwoPlayer && has('KeyC')),
-      special: has('KeyJ') || (!isLocalTwoPlayer && has('KeyV')),
-      special2: has('KeyY'),
-      special3: has('KeyH'),
-      super:
-        has('KeyL') ||
-        (!isLocalTwoPlayer && (has('Space') || has('Enter'))),
-      assistOrTag: has('KeyK') || (!isLocalTwoPlayer && has('KeyB')),
-      tagSwap: has('KeyM'),
-      guard: has('ShiftLeft') || has('KeyQ'),
-    };
+    const useArrowsAsd =
+      !isLocalTwoPlayer && this.getEffectiveCluster() === 'arrows';
+
+    // P1 Supports TWO ergonomic clusters in 1-Player (auto-switching on Arrow vs WASD press!):
+    // 1) ARROWS + 6-Button Left-Hand Arcade Pad:
+    //    Right Hand: Arrow Keys | Left Hand Bottom: Z (5L), X (5H), C (2H), V (Dir Spec)
+    //    Left Hand Top (above ZXC): A (Spec 1), S (Spec 2), D (Spec 3), F (Assist), G (Tag Swap), Space (Lv.3 Super)
+    // 2) WASD + Right-Hand UIOJKL (plus V/F/G/B/N/Space convenience):
+    const p1Kb: PlayerInputSnapshot = useArrowsAsd
+      ? {
+          left: has('ArrowLeft'),
+          right: has('ArrowRight'),
+          up: has('ArrowUp'),
+          down: has('ArrowDown'),
+          light: has('KeyZ') || has('KeyU'),
+          heavy: has('KeyX') || has('KeyI'),
+          launcher: has('KeyC') || has('KeyO'),
+          special: has('KeyA') || has('KeyV') || has('KeyJ'),
+          special2: has('KeyS') || has('KeyY'),
+          special3: has('KeyD') || has('KeyH'),
+          super: has('Space') || has('Enter') || has('KeyE') || has('KeyL'),
+          assistOrTag: has('KeyF') || has('KeyB') || has('KeyK'),
+          tagSwap: has('KeyG') || has('KeyN') || has('KeyM'),
+          guard: has('ShiftLeft') || has('KeyQ'),
+        }
+      : {
+          left: has('KeyA') || (!isLocalTwoPlayer && has('ArrowLeft')),
+          right: has('KeyD') || (!isLocalTwoPlayer && has('ArrowRight')),
+          up: has('KeyW') || (!isLocalTwoPlayer && has('ArrowUp')),
+          down: has('KeyS') || (!isLocalTwoPlayer && has('ArrowDown')),
+          light: has('KeyU') || (!isLocalTwoPlayer && has('KeyZ')),
+          heavy: has('KeyI') || (!isLocalTwoPlayer && has('KeyX')),
+          launcher: has('KeyO') || (!isLocalTwoPlayer && has('KeyC')),
+          special: has('KeyJ') || (!isLocalTwoPlayer && has('KeyV')),
+          special2: has('KeyY') || (!isLocalTwoPlayer && has('KeyF')),
+          special3: has('KeyH') || (!isLocalTwoPlayer && has('KeyG')),
+          super:
+            has('KeyL') ||
+            (!isLocalTwoPlayer && (has('Space') || has('Enter'))),
+          assistOrTag: has('KeyK') || (!isLocalTwoPlayer && has('KeyB')),
+          tagSwap: has('KeyM') || (!isLocalTwoPlayer && has('KeyN')),
+          guard: has('ShiftLeft') || has('KeyQ'),
+        };
 
     // P2 Shared Keyboard: Arrow Keys + Numpad 1-6 (or , . / ; ' Enter for tenkeyless laptops/Surface keyboards!)
     const p2Kb: PlayerInputSnapshot = isLocalTwoPlayer
@@ -200,6 +296,8 @@ export class ArcadeInputManager {
       pad0 = pollSingleGamepad(pads[0]);
       pad1 = pollSingleGamepad(pads[1]);
     }
+
+    this.latchedCodes.clear();
 
     return {
       p1: mergeInputs(mergeInputs(p1Kb, pad0), touchP1),

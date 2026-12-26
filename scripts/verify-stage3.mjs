@@ -38,6 +38,18 @@ const ALL_FIGHTER_IDS = [
   'martian-manhunter',
   'aquaman',
   'wonder-woman',
+  'namor',
+  'storm',
+  'thor',
+  'scarlet-witch',
+  'iron-man',
+  'venom',
+  'deathstroke',
+  'nightwing',
+  'zatanna',
+  'shazam',
+  'black-adam',
+  'sinestro',
 ];
 
 const ALL_18_STATES = [
@@ -441,6 +453,37 @@ async function main() {
     console.log(
       `[OK] Vision Solar Jewel Beam locked directly to Forehead Gem (|beamY - foreheadGemY| = ${gemDeltaY.toFixed(2)}px)`,
     );
+
+    // 2A-2B. Iron Man Unibeam Arc Reactor Alignment Audit (|beamY - chestReactorY| <= 4.0px!)
+    await page.click('[data-testid="motion-fighter-iron-man"]');
+    await page.click('[data-testid="motion-state-special_1"]');
+    await page.click('[data-testid="dummy-dist-mid"]');
+    const beforeIron = Number((await readCanvasDataset(page)).confirmedHits);
+    await page.click('[data-testid="trigger-dummy-attack"]');
+    await page.waitForTimeout(260);
+    const ironData = await readCanvasDataset(page);
+    const reactorDeltaY = Math.abs(
+      Number(ironData.lastProjY) - Number(ironData.chestReactorY),
+    );
+    if (reactorDeltaY > 4.0) {
+      throw new Error(
+        `Iron Man Unibeam Y (${ironData.lastProjY}) misaligned from Arc Reactor Y (${ironData.chestReactorY}) by ${reactorDeltaY.toFixed(1)}px!`,
+      );
+    }
+    await page.screenshot({
+      path: path.join(screenshotDir, 'stage3-iron-man-unibeam.png'),
+      fullPage: false,
+    });
+    await page.waitForTimeout(220);
+    if (Number((await readCanvasDataset(page)).confirmedHits) <= beforeIron) {
+      throw new Error('Iron Man Unibeam did not hit Training Dummy!');
+    }
+    console.log(
+      `[OK] Iron Man Unibeam locked directly to Chest Arc Reactor (|beamY - chestReactorY| = ${reactorDeltaY.toFixed(2)}px)`,
+    );
+
+    // Restore Vision before 2A-3 Vision Level-3 Super check
+    await page.click('[data-testid="motion-fighter-vision"]');
 
     // 2A-3. Vision Level-3 Super (Synthezoid Singularity) — Hits at CLOSE, MID, AND FAR!
     await page.click('[data-testid="motion-state-super_lv3"]');

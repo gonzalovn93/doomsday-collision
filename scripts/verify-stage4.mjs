@@ -247,6 +247,19 @@ async function main() {
     await page.click('[data-testid="toggle-bgm-btn"]');
     await page.click('[data-testid="toggle-controls-guide-btn"]');
     await page.waitForSelector('[data-testid="controls-guide-drawer"]');
+    await page.waitForSelector('[data-testid="controls-reference-table"]');
+    const ctrlRowCount = await page
+      .locator('[data-testid="controls-reference-table"] tbody tr')
+      .count();
+    if (ctrlRowCount !== 9) {
+      throw new Error(
+        `Expected 9 rows in in-game Controls & 5-Tier Attack table, found ${ctrlRowCount}`,
+      );
+    }
+    await page.screenshot({
+      path: path.join(screenshotDir, 'stage4-controls-table.png'),
+      fullPage: false,
+    });
     await page.click('[data-testid="toggle-controls-guide-btn"]');
 
     await page.screenshot({
@@ -262,13 +275,13 @@ async function main() {
     await page.waitForSelector('[data-testid="playable-select-screen"]');
     await page.waitForSelector('[data-testid="arena-photo-deck"]');
 
-    // Verify all 20 fighters appear in Marvel 10 vs DC 10 Character Select grid!
+    // Verify all 32 fighters appear in Marvel 16 vs DC 16 (4x4) Character Select grid!
     const playableRosterCount = await page
       .locator('[data-testid^="playable-pick-"]')
       .count();
-    if (playableRosterCount !== 20) {
+    if (playableRosterCount !== 32) {
       throw new Error(
-        `Expected 20 playable fighters on Stage 4 Character Select, found ${playableRosterCount}`,
+        `Expected 32 playable fighters on Stage 4 Character Select, found ${playableRosterCount}`,
       );
     }
 
@@ -354,6 +367,31 @@ async function main() {
     await page.waitForTimeout(180);
     await page.keyboard.press('KeyJ');
     await page.waitForTimeout(220);
+
+    // Verify Arrow-Key Auto-Cluster Switch -> Left-Hand 6-Button Pad (Z/X/C + A/S/D)!
+    await page.click('[data-testid="train-reset-pos"]');
+    await page.waitForTimeout(80);
+    const arrowInitial = await readFightDataset(page);
+    await page.keyboard.down('ArrowRight');
+    await page.waitForTimeout(180);
+    await page.keyboard.up('ArrowRight');
+    const arrowAfterWalk = await readFightDataset(page);
+    if (Number(arrowAfterWalk.p1X) <= Number(arrowInitial.p1X)) {
+      throw new Error(
+        `ArrowRight walk forward did not advance P1 X (${arrowInitial.p1X} -> ${arrowAfterWalk.p1X})`,
+      );
+    }
+    // Now A/S/D directly above Z/X/C must trigger Special 1 / Special 2 / Special 3!
+    await page.keyboard.press('KeyD');
+    await page.waitForTimeout(90);
+    const spec3AfterKeyD = await page.evaluate(
+      () => window.__doomsdayTest?.getMatchState()?.p1.special3UsesLeft ?? -1,
+    );
+    if (spec3AfterKeyD !== 2) {
+      throw new Error(
+        `Expected Arrow-mode KeyD (above KeyC) to trigger Special 3 (3 -> 2 charges), got ${spec3AfterKeyD}`,
+      );
+    }
 
     await page.screenshot({
       path: path.join(screenshotDir, 'stage4-training-dojo-hitboxes.png'),
@@ -626,6 +664,7 @@ async function main() {
     // Click Instant Rematch and verify clean Round 1 reset!
     await page.click('[data-testid="playable-rematch-btn"]');
     await page.waitForSelector('[data-testid="playable-fight-canvas"]');
+    await waitForFightPhase(page, 'intro');
     const rematchData = await readFightDataset(page);
     if (rematchData.round !== '1' || Number(rematchData.p1Hp) < 99) {
       throw new Error(

@@ -38,6 +38,18 @@ const EXPECTED_FIGHTERS = [
   { id: 'martian-manhunter', name: 'Martian Manhunter', team: 'dc' },
   { id: 'aquaman', name: 'Aquaman', team: 'dc' },
   { id: 'wonder-woman', name: 'Wonder Woman', team: 'dc' },
+  { id: 'namor', name: 'Namor', team: 'marvel' },
+  { id: 'storm', name: 'Storm', team: 'marvel' },
+  { id: 'thor', name: 'Thor', team: 'marvel' },
+  { id: 'scarlet-witch', name: 'Scarlet Witch', team: 'marvel' },
+  { id: 'iron-man', name: 'Iron Man', team: 'marvel' },
+  { id: 'venom', name: 'Venom', team: 'marvel' },
+  { id: 'deathstroke', name: 'Deathstroke', team: 'dc' },
+  { id: 'nightwing', name: 'Nightwing', team: 'dc' },
+  { id: 'zatanna', name: 'Zatanna', team: 'dc' },
+  { id: 'shazam', name: 'Shazam', team: 'dc' },
+  { id: 'black-adam', name: 'Black Adam', team: 'dc' },
+  { id: 'sinestro', name: 'Sinestro', team: 'dc' },
 ];
 
 function findLocalBrowserExecutable() {
@@ -269,23 +281,23 @@ async function main() {
       }
     }
     console.log(
-      '[OK] All 20 fighters rendered cleanly with full movesets, 4-swatch palettes, portraits & cel-ink layers',
+      '[OK] All 32 fighters rendered cleanly with full movesets, 4-swatch palettes, portraits & cel-ink layers',
     );
 
-    // Capture Wave 1 & ALL 10 Wave 2 inspector screenshots for visual audit
+    // Capture Wave 1, Wave 2 & ALL 12 Wave 3 inspector screenshots for visual audit
     for (const shotId of [
-      'batman',
-      'magneto',
-      'nightcrawler',
-      'hulk',
-      'vision',
-      'wolverine',
-      'spider-man',
-      'doomsday',
-      'bane',
-      'martian-manhunter',
-      'aquaman',
-      'wonder-woman',
+      'namor',
+      'storm',
+      'thor',
+      'scarlet-witch',
+      'iron-man',
+      'venom',
+      'deathstroke',
+      'nightwing',
+      'zatanna',
+      'shazam',
+      'black-adam',
+      'sinestro',
     ]) {
       await page.click(`[data-testid="roster-card-${shotId}"]`);
       await page.waitForTimeout(130);
@@ -401,14 +413,14 @@ async function main() {
     const marvelCount = await page
       .locator('[data-testid^="roster-card-"]')
       .count();
-    if (marvelCount !== 10) {
-      throw new Error(`Team Marvel filter expected 10 fighters, got ${marvelCount}`);
+    if (marvelCount !== 16) {
+      throw new Error(`Team Marvel filter expected 16 fighters, got ${marvelCount}`);
     }
 
     await page.click('[data-testid="mode-dc"]');
     const dcCount = await page.locator('[data-testid^="roster-card-"]').count();
-    if (dcCount !== 10) {
-      throw new Error(`Team DC filter expected 10 fighters, got ${dcCount}`);
+    if (dcCount !== 16) {
+      throw new Error(`Team DC filter expected 16 fighters, got ${dcCount}`);
     }
 
     await page.click('[data-testid="mode-compare"]');

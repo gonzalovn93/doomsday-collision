@@ -80,6 +80,24 @@ Shipped and verified across all 190 silhouette pairs and 360 animation states:
 | 19 | **DC** | **Aquaman** (*Arthur Curry*) | **Atlantean Trident Footsies:** Full-length 5-pronged golden *Trident of Atlan*, finned emerald greaves/gauntlets, *Tidal Crest Wave*, *Imperius Trident Surge*, and *Wrath of the Seven Seas* (`Lv.3`). |
 | 20 | **DC** | **Wonder Woman** (*Diana of Themyscira*) | **Mythic Amazon All-Rounder:** Round bronze-gold Aegis shield on guard arm, Athena Gladius sword, glowing *Lasso of Truth* snare, 1-hit Super Armor *Aegis Shield Charge*, and *Goddess of Truth* (`Lv.3`). |
 
-### Waves 3 & 4 Roadmap (20 → 32 → 44 Fighters)
-- **Wave 3 (Mutants, Atlanteans, Magic & Tactical — +12):** *Marvel:* **Namor, Storm, Thor, Scarlet Witch, Iron Man, Venom** vs. *DC:* **Deathstroke, Nightwing, Zatanna, Shazam, Black Adam, Sinestro**.
+### Wave 3 Expansion — COMPLETED (+12 Fighters → 32-Fighter Active Roster)
+
+Shipped and verified across all **496 silhouette pairs** and **576 animation states**:
+
+| # | Team | Fighter | Shipped Archetype & Bespoke Rig / VFX Architecture |
+|---|---|---|---|
+| 21 | **Marvel** | **Namor** (*Namor McKenzie*) | **Atlantean Aerial Lancer:** `20px` ankle-wing hover, bare bronze physique with Talokanil gold-jade gorget, feathered shin-aligned ankle wings, 3-pronged *Sacred Neptune Spear*, and *Imperius Rex: Wrath of Talokan* (`Lv.3`). |
+| 22 | **Marvel** | **Storm** (*Ororo Munroe*) | **Tempest Wind & Lightning Zoner:** Roster-highest `42px` sky float, *X-Men ’97* wrist-tethered parabolic wing-cape, swept-back silver cloud crest, *Whirlwind Typhoon*, *Arctic Hail Squall*, and *Hailstorm: Omega Hurricane* (`Lv.3`). |
+| 23 | **Marvel** | **Thor** (*Thor Odinson*) | **Asgardian Thunder Bruiser:** `1.13x` Viking vanguard, silver-winged helm, 6 chrome Kirby chest discs, Uru hammer *Mjolnir* (`'mjolnir-throw'` projectile), 1-hit Super Armor *Juggernaut Charge*, and *Godblast of Asgard* (`Lv.3`). |
+| 24 | **Marvel** | **Scarlet Witch** (*Wanda Maximoff*) | **Chaos Hex Reality Warper:** `15px` mystic hover, sharp M-horned crown, waist-flared scarlet coat-tails, dual octagonal *Chaos Hex* mandalas, translucent *Nexus Reality Phase*, and *No More Rivals: Chaos Erasure* (`Lv.3`). |
+| 25 | **Marvel** | **Iron Man** (*Tony Stark*) | **Repulsor Flight Arsenal:** `13px` twin boot-jet hover, open dorsal air-brake wings, `0.00px` `'chest'` Arc-Reactor-locked *Unibeam!* & *Proton Cannon!* (`Lv.3`), and *Repulsor Pulse Sphere*. |
+| 26 | **Marvel** | **Venom** (*Eddie Brock*) | **Symbiote Grappler Monster:** `1.22x` low `29°` monster crouch, writhing dorsal tendrils, wrap-around white Klyntar spider, fanged maw + serpentine crimson tongue, 1-hit Super Armor *Venom Fang!*, and *Death Bite* (`Lv.3`). |
+| 27 | **DC** | **Deathstroke** (*Slade Wilson*) | **Promethium Blade Tactician:** Split orange/navy Terminator mask + ribbons, twin diagonal back-slung weapons, two-edged *Promethium Broadsword*, *Ballistic Tracer Volley*, and *Terminator Contract Fulfilled* (`Lv.3`). |
+| 28 | **DC** | **Nightwing** (*Dick Grayson*) | **Acrobatic Escrima Rushdown:** Continuous chest-to-wrist electric-cyan bird stripe, dual forward-and-back *Escrima Stun Batons*, *Electric Wing-Ding*, and *Nightwing Protocol: Escrima Storm* (`Lv.3`). |
+| 29 | **DC** | **Zatanna** (*Zatanna Zatara*) | **Backward-Spell Illusionist:** Tall cylinder Stage Magician Top Hat, Victorian swallowtail tuxedo, diamond-fishnet legs, ivory-tipped wand, *!SDRAC* enchanted card volley, *!KNILB* mirage phase, and *!EROCNE* (`Lv.3`). |
+| 30 | **DC** | **Shazam** (*Billy Batson*) | **Living Lightning Powerhouse:** Grounded `1.09x` brawler, waist-length white-and-gold royal half-cape, blazing chest thunderbolt, 1-hit Super Armor *Atlas Torpedo*, and *Champion of Eternity: SHAZAM!!* (`Lv.3`). |
+| 31 | **DC** | **Black Adam** (*Teth-Adam*) | **Kahndaq Lightning Tyrant:** Capeless `31px` folded-arms imperious hover, molten-amber Kahndaq bolt, 1-hit Super Armor *Kahndaq Tyrant Dive*, *Black Lightning of Aton*, and *Wrath of Kahndaq* (`Lv.3`). |
+| 32 | **DC** | **Sinestro** (*Thaal Sinestro*) | **Yellow Lantern Fear Architect:** Slender `24px` clicked-heels Korugarian float, rear hand tucked behind back, 14-tooth *Qwardian Fear Buzzsaw* construct, *Shackles of Korugar*, and *Parallax Unleashed* (`Lv.3`). |
+
+### Wave 4 Roadmap (32 → 44 Fighters)
 - **Wave 4 (Legends & Secret Bosses — +12):** *Marvel:* **Captain America, Deadpool, Silver Surfer, Gambit, Ghost Rider, Thanos** vs. *DC:* **Cyborg, Hawkgirl, Raven, Doctor Fate, Reverse-Flash, Darkseid**.

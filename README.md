@@ -4,10 +4,10 @@
 
 Stylized 60 FPS 2D comic-ink arcade fighting game & 4-stage interactive studio suite inspired by *Marvel vs. Capcom 2* and *Guilty Gear Strive*.
 
-## 20-Fighter Roster (Wave 1 + Wave 2 — 10 Marvel vs. 10 DC)
+## 32-Fighter Roster (Waves 1–3 — 16 Marvel vs. 16 DC)
 
-- **Team Marvel (10):** Doctor Doom, Sentry, Cyclops, Human Torch, Magneto, **Nightcrawler**, **Hulk**, **Vision**, **Wolverine**, **Spider-Man**
-- **Team DC (10):** Superman, Batman, Supergirl, Green Lantern (John Stewart), The Flash, **Doomsday**, **Bane**, **Martian Manhunter**, **Aquaman**, **Wonder Woman**
+- **Team Marvel (16):** Doctor Doom, Sentry, Cyclops, Human Torch, Magneto, Nightcrawler, Hulk, Vision, Wolverine, Spider-Man, **Namor**, **Storm**, **Thor**, **Scarlet Witch**, **Iron Man**, **Venom**
+- **Team DC (16):** Superman, Batman, Supergirl, Green Lantern (John Stewart), The Flash, Doomsday, Bane, Martian Manhunter, Aquaman, Wonder Woman, **Deathstroke**, **Nightwing**, **Zatanna**, **Shazam**, **Black Adam**, **Sinestro**
 
 ## 4 Arenas (5-Layer Parallax)
 
@@ -23,9 +23,25 @@ Stylized 60 FPS 2D comic-ink arcade fighting game & 4-stage interactive studio s
 - **3. Local 2-Player:** Shared keyboard or dual USB/Bluetooth controllers via W3C Gamepad API.
 - **4. Training Mode:** Live Startup/Active/Recovery frame-data HUD, Hitbox/Hurtbox/Pushbox toggle, Infinite 3-Bar Hyper Meter, and Dummy stances.
 - **1v1 Solo Clash or 2v2 Tag-Team Assist:** Call partner striker assists (`K` / `RB`) or `Down + Assist` to Tag Swap and heal recoverable Red Health on the bench.
-- **Wave 2 Signature Archetype Mechanics:** 1-Hit Super Armor on heavyweight charges (**Hulk**, **Doomsday**, **Bane**, **Wonder Woman**), translucent Density/Martian Phase counters (**Vision**, **Martian Manhunter**), `'forehead-gem'` Solar Jewel laser locking, and forearm-locked weapon/claw rigs (**Wolverine**, **Nightcrawler**, **Aquaman**, **Spider-Man**).
+- **Wave 2 & Wave 3 Signature Archetype Mechanics:** 1-Hit Super Armor on heavyweight/champion charges (**Hulk**, **Doomsday**, **Bane**, **Wonder Woman**, **Thor**, **Venom**, **Shazam**, **Black Adam**), translucent Density/Martian/Chaos/Illusion Phase counters (**Vision**, **Martian Manhunter**, **Scarlet Witch**, **Zatanna**), `0.00px` Solar Jewel & Arc Reactor Unibeam locks (**Vision**, **Iron Man**), wrist-tethered parabolic wing-capes (**Storm**), and bespoke weapon/construct rigs (**Wolverine**, **Nightcrawler**, **Aquaman**, **Namor**, **Thor**, **Deathstroke**, **Nightwing**, **Zatanna**, **Sinestro**).
 - **Procedural Web Audio Sound & Synth BGM:** Zero-asset synthesized punch/super impacts, metallic block clanks, laser/construct/fire cues, announcer stingers, and 4 toggleable stage synth-rock BGM tracks.
 - **Surface Pro On-Screen Multi-Touch Pad:** Toggleable virtual arcade D-pad + 6-button diamond (`📱 Touch Pad`).
+
+## Controls & 5-Tier Attack System
+
+Touching any **Arrow Key** in 1-Player mode automatically maps **`A / S / D` directly above `Z / X / C`** as a compact 6-button left-hand arcade cluster (or switch presets anytime via **`🎮 Controls`**). Any attack that hits or is blocked cancels immediately into a higher tier (**`Z → X → C → A/S/D → Space`**):
+
+| Arrows Pad *(1P)* | WASD / Gamepad | Move / Action | Tier | Tactical Role & Combat Logic | Cost / Limit |
+| :--- | :--- | :--- | :---: | :--- | :--- |
+| **`Z`** | `U` · `A / Cross` | **Light (`5L`)** | **1** | Fastest `5f` jab. **`↓+Z`** = **Low** (beats stand-block); **`↑+Z`** = **Overhead** (beats crouch-block). | Unlimited |
+| **`X`** | `I` · `X / Square` | **Heavy (`5H`)** | **2** | Advancing `9–13f` power strike (**Overhead** in mid-air); heavy damage, hitstun & meter gain. | Unlimited |
+| **`C`** | `O` · `Y / Triangle` | **Launcher (`2H`)** | **3** | Anti-air uppercut; beats jump-ins and launches grounded foes upward for jump-follow air juggles. | Unlimited |
+| **`A`** *(above `Z`)* | `J / V` · `B / Circle` | **Special 1** | **4** | Primary ranged projectile / beam / poke; also the move your partner fires on **2v2 Assist**. | Unlimited |
+| **`S`** *(above `X`)* | `Y / F` · `Back + B` | **Special 2** | **4** | Gap-closer rush, advancing weapon flurry, or anti-air special. | Unlimited |
+| **`D`** *(above `C`)* | `H / G` · `Down + B` | **Special 3** | **4** | Turn-stealer utility: **1-Hit Super Armor** lunge, **Phase/Teleport i-frames**, or **Shield/Trap**. | **3 / round** (`S3`) |
+| **`Space`** | `L` · `RT / R2` | **Lv.3 Super** | **5** | 50f cinematic freeze finisher (~38–44% HP); cancels out of any Normal or Special; can chip-KO. | **3 Bars · 2 / match** |
+| **`F`** · **`G`** | `K` · `M` · `RB / R1` | **Assist / Tag Swap** | — | *(2v2)* `F` calls partner Special 1 assist; `G` (or `↓+F`) swaps partner in & heals Red Life on bench. | `3.5s` / `2.5s` CD |
+| **`Arrows`** · **`Shift`** | `WASD` · `LB / L1` | **Move / Dash / Block** | — | `←← / →→` double-tap dashes; hold `Back` or `Shift / LB` to block (`↓+Back` blocks lows). | Free |
 
 ## Studio Documentation & Expansion Playbook
 

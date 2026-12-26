@@ -52,7 +52,10 @@ import {
   type TeamSizeMode,
   type TrainingDummyMode,
 } from '../engine/combatEngine';
-import { ArcadeInputManager } from '../engine/inputManager';
+import {
+  ArcadeInputManager,
+  type P1KeyboardPreset,
+} from '../engine/inputManager';
 import { arcadeAudio } from '../engine/arcadeAudio';
 
 type GameScreenId = 'title' | 'select' | 'vs' | 'fight' | 'victory';
@@ -234,6 +237,9 @@ export function PlayableGame({
   const [showTouchControls, setShowTouchControls] = useState<boolean>(false);
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const [showControlsGuide, setShowControlsGuide] = useState<boolean>(false);
+  const [p1KbPreset, setP1KbPreset] = useState<P1KeyboardPreset>(() =>
+    new ArcadeInputManager().getPreset(),
+  );
 
   // Live HUD Mirror State (throttled sync from 60Hz matchRef for React HUD overlay)
   const [hudState, setHudState] = useState<{
@@ -1219,26 +1225,250 @@ export function PlayableGame({
           className="comic-panel controls-guide-drawer"
           data-testid="controls-guide-drawer"
         >
-          <div>
-            <strong style={{ color: '#FFD43B' }}>
-              P1 KEYBOARD (1P or Shared 2P):
-            </strong>{' '}
-            Move/Jump/Crouch: <code>W A S D</code> (or <code>Arrows</code> in 1P) •
-            Light: <code>U / Z</code> • Heavy: <code>I / X</code> • 2H Launcher:{' '}
-            <code>O / C</code> • Special: <code>J / V</code> (+Dir for S1/S2/S3) •
-            Assist/Tag: <code>K / B</code> (<code>Down+K</code> Tag Swap) • Lv.3
-            Super: <code>L / Space</code> • Block: <code>Hold Back</code> or{' '}
-            <code>Shift</code>
+          <div className="controls-drawer-header">
+            <div className="controls-preset-row">
+              <strong style={{ color: '#3EFF8F' }}>1P KEYBOARD LAYOUT:</strong>
+              {(
+                [
+                  ['auto', '⚡ AUTO (Arrows ⇄ WASD)'],
+                  ['arrows-asd', '⬅⬆⬇➡ ARROWS + ASD / ZXC (6-Btn Pad)'],
+                  ['wasd-uio', 'WASD + UIO / JYH'],
+                ] as [P1KeyboardPreset, string][]
+              ).map(([presetId, label]) => (
+                <button
+                  key={presetId}
+                  type="button"
+                  data-testid={`kb-preset-${presetId}`}
+                  className={`arcade-btn is-small ${
+                    p1KbPreset === presetId ? 'is-active' : ''
+                  }`}
+                  onClick={() => {
+                    inputManagerRef.current.setPreset(presetId);
+                    setP1KbPreset(presetId);
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <span className="controls-bnb-pill">
+              <strong>UNIVERSAL COMBO:</strong> <code>Z</code> → <code>X</code> →{' '}
+              <code>C</code> → <code>S</code> (or <code>A</code>) →{' '}
+              <code>Space</code> (at 3 Bars)
+            </span>
           </div>
-          <div>
+
+          <div
+            tabIndex={0}
+            role="region"
+            aria-labelledby="controls-table-caption"
+            className="controls-table-wrapper"
+          >
+            <table className="controls-table" data-testid="controls-reference-table">
+              <caption id="controls-table-caption" className="controls-table-caption">
+                5-Tier Gatling Chain (any hit or blocked move cancels immediately into a higher tier) — touching any Arrow key auto-maps A / S / D right above Z / X / C
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Arrows Pad (1P)</th>
+                  <th scope="col">WASD / Gamepad</th>
+                  <th scope="col">Move / Action</th>
+                  <th scope="col">Tier</th>
+                  <th scope="col">Tactical Role &amp; Combat Logic</th>
+                  <th scope="col">Cost / Limit</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">
+                    <code>Z</code>
+                  </th>
+                  <td>
+                    <code>U</code> · <code>A / Cross</code>
+                  </td>
+                  <td>
+                    <strong>Light (5L)</strong>
+                  </td>
+                  <td>
+                    <span className="ctrl-tier-badge">1</span>
+                  </td>
+                  <td>
+                    Fastest 5f jab. <code>↓+Z</code> = <strong>Low</strong>{' '}
+                    (beats stand-block); <code>↑+Z</code> ={' '}
+                    <strong>Overhead</strong> (beats crouch-block).
+                  </td>
+                  <td>Unlimited</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <code>X</code>
+                  </th>
+                  <td>
+                    <code>I</code> · <code>X / Square</code>
+                  </td>
+                  <td>
+                    <strong>Heavy (5H)</strong>
+                  </td>
+                  <td>
+                    <span className="ctrl-tier-badge">2</span>
+                  </td>
+                  <td>
+                    Advancing 9–13f power strike (<strong>Overhead</strong> in
+                    mid-air); heavy damage, hitstun &amp; meter gain.
+                  </td>
+                  <td>Unlimited</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <code>C</code>
+                  </th>
+                  <td>
+                    <code>O</code> · <code>Y / Triangle</code>
+                  </td>
+                  <td>
+                    <strong>Launcher (2H)</strong>
+                  </td>
+                  <td>
+                    <span className="ctrl-tier-badge">3</span>
+                  </td>
+                  <td>
+                    Anti-air uppercut; beats jump-ins and launches grounded foes
+                    upward for jump-follow air juggles.
+                  </td>
+                  <td>Unlimited</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <code>A</code> <span className="ctrl-key-sub">(above Z)</span>
+                  </th>
+                  <td>
+                    <code>J / V</code> · <code>B / Circle</code>
+                  </td>
+                  <td>
+                    <strong>Special 1</strong>
+                  </td>
+                  <td>
+                    <span className="ctrl-tier-badge is-spec">4</span>
+                  </td>
+                  <td>
+                    Primary ranged beam / projectile / signature poke; also the
+                    move your partner fires on <strong>2v2 Assist</strong>.
+                  </td>
+                  <td>Unlimited</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <code>S</code> <span className="ctrl-key-sub">(above X)</span>
+                  </th>
+                  <td>
+                    <code>Y / F</code> · <code>Back + B</code>
+                  </td>
+                  <td>
+                    <strong>Special 2</strong>
+                  </td>
+                  <td>
+                    <span className="ctrl-tier-badge is-spec">4</span>
+                  </td>
+                  <td>
+                    Gap-closer rush, advancing weapon flurry, or anti-air
+                    special.
+                  </td>
+                  <td>Unlimited</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <code>D</code> <span className="ctrl-key-sub">(above C)</span>
+                  </th>
+                  <td>
+                    <code>H / G</code> · <code>Down + B</code>
+                  </td>
+                  <td>
+                    <strong>Special 3</strong>
+                  </td>
+                  <td>
+                    <span className="ctrl-tier-badge is-spec">4</span>
+                  </td>
+                  <td>
+                    Turn-stealer utility: <strong>1-Hit Super Armor</strong>{' '}
+                    lunge, <strong>Phase/Teleport i-frames</strong>, or{' '}
+                    <strong>Shield/Trap</strong>.
+                  </td>
+                  <td>
+                    <strong>3 / round</strong> (<code>S3</code> pips)
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <code>Space</code>
+                  </th>
+                  <td>
+                    <code>L</code> · <code>RT / R2</code>
+                  </td>
+                  <td>
+                    <strong>Lv.3 Super</strong>
+                  </td>
+                  <td>
+                    <span className="ctrl-tier-badge is-super">5</span>
+                  </td>
+                  <td>
+                    50f cinematic freeze finisher (~38–44% HP); cancels out of
+                    any Normal or Special; can chip-KO.
+                  </td>
+                  <td>
+                    <strong>3 Bars · 2 / match</strong>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <code>F</code> · <code>G</code>
+                  </th>
+                  <td>
+                    <code>K</code> · <code>M</code> · <code>RB / R1</code>
+                  </td>
+                  <td>
+                    <strong>Assist / Tag Swap</strong>
+                  </td>
+                  <td>—</td>
+                  <td>
+                    <em>(2v2)</em> <code>F</code> calls partner Special 1
+                    assist; <code>G</code> (or <code>↓+F</code> /{' '}
+                    <code>↓+RB</code>) swaps partner in &amp; heals Red Life on
+                    bench.
+                  </td>
+                  <td>3.5s / 2.5s CD</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <code>Arrows</code> · <code>Shift</code>
+                  </th>
+                  <td>
+                    <code>WASD</code> · <code>LB / L1</code>
+                  </td>
+                  <td>
+                    <strong>Move / Dash / Block</strong>
+                  </td>
+                  <td>—</td>
+                  <td>
+                    <code>←← / →→</code> double-tap dashes; hold{' '}
+                    <code>Back</code> or <code>Shift / LB</code> to block (
+                    <code>↓+Back</code> blocks lows).
+                  </td>
+                  <td>Free</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div className="controls-p2-footnote">
             <strong style={{ color: '#63F5FF' }}>
-              P2 KEYBOARD (Local 2-Player) & USB/BT GAMEPADS:
+              LOCAL 2-PLAYER SHARED KEYBOARD (P2):
             </strong>{' '}
-            Move: <code>Arrow Keys</code> • Light/Heavy/2H: <code>Num1/2/3</code>{' '}
-            (or <code>, . /</code>) • Special/Assist/Lv.3 Super:{' '}
-            <code>Num4/5/6</code> (or <code>; &apos; Enter</code>) •{' '}
-            <strong>Gamepads 1 & 2:</strong> D-Pad/Stick + Face Buttons (A=5L,
-            X=5H, Y=2H, B=Special, RB=Assist, RT=Lv.3 Super, LB=Block)
+            Move: <code>Arrow Keys</code> • Light/Heavy/2H:{' '}
+            <code>Num1 / Num2 / Num3</code> (or <code>, . /</code>) •
+            Special/Assist/Lv.3 Super: <code>Num4 / Num5 / Num6</code> (or{' '}
+            <code>; &apos; Enter</code>) • Block: <code>Right Shift</code> •{' '}
+            <strong>USB / Bluetooth Controllers 1 &amp; 2:</strong> Plug-and-play
+            via standard Xbox / PlayStation / 8BitDo Gamepad API!
           </div>
         </section>
       )}
@@ -1258,7 +1488,7 @@ export function PlayableGame({
           />
           <div className="playable-title-overlay">
             <span className="stage-badge">
-              STAGE 4 // WAVE 2 ARCADE EDITION ({ROSTER.length} FIGHTERS • 4 ARENAS)
+              STAGE 4 // WAVE 3 ARCADE EDITION ({ROSTER.length} FIGHTERS • 4 ARENAS)
             </span>
             <h1 className="attract-mega-logo">
               DOOMSDAY COLLISION

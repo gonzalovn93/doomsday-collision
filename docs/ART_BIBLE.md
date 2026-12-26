@@ -2,7 +2,7 @@
 
 > **Studio Phase:** Stage 1 (Character Identity, Visual Design System & Realistic 8-Head Articulated Rig Spec)
 > **Visual North Star:** *Marvel vs. Capcom 2: New Age of Heroes* kinetic arcade readability × *Guilty Gear Strive* / Jim Lee realistic 8-head comic-ink cel-shading
-> **Active Roster:** 20 Fighters (10 Team Marvel vs. 10 Team DC — Wave 1 + Wave 2 Editions)
+> **Active Roster:** 32 Fighters (16 Team Marvel vs. 16 Team DC — Waves 1–3 Editions)
 
 ---
 
@@ -17,9 +17,9 @@
 
 ---
 
-## 2. 20-Fighter Silhouette Contrast & Proportion Matrix
+## 2. 32-Fighter Silhouette Contrast & Proportion Matrix
 
-The 20-fighter roster alternates deliberately across **height, cape shape, ground vs. flight elevation, torso lean, and signature props**:
+The 32-fighter roster alternates deliberately across **height, cape shape, ground vs. flight elevation, torso lean, and signature props**:
 
 | # | Fighter | Team | Height | Scale | Ground / Air | Cape | Primary Geometric Silhouette Read |
 |---|---|---|---|---|---|---|---|
@@ -43,6 +43,18 @@ The 20-fighter roster alternates deliberately across **height, cape shape, groun
 | 18 | **Martian Manhunter** | DC | `2.01 m` | `1.07x` | Knee-Up Telepathic Hover | Standing Martian Cloak | **Meditative Martian Silhouette** — Elongated brow dome, broad standing collar cloak & asymmetric raised front knee |
 | 19 | **Aquaman** | DC | `1.91 m` | `1.03x` | Wide Royal Guard | **None** | **Atlantean Trident Sovereign** — Giant diagonal 5-pronged Trident of Atlan extending past crown/hip & finned emerald greaves |
 | 20 | **Wonder Woman** | DC | `1.83 m` | `1.00x` | Gladiator Stance | **None** | **Amazonian Shield & Blade** — Flowing raven hair, battle pteruges skirt, round Aegis shield on guard arm & forward Athena sword |
+| 21 | **Namor** | Marvel | `1.88 m` | `1.02x` | Ankle-Wing Hover (`20px`) | **None** | **Atlantean Aerial Lancer** — Forward diving hover, feathered ankle wings, chambered knee & overhead 3-pronged Neptune Spear |
+| 22 | **Storm** | Marvel | `1.80 m` | `0.96x` | Omega Sky Float (`42px`) | **Wrist-Tethered X-Wings** | **Tempest Weather Goddess** — Highest hover elevation, spread arms draping dual parabolic wing-sails & swept-back silver hair crest |
+| 23 | **Thor** | Marvel | `1.98 m` | `1.13x` | Wide Viking Guard | Royal Asgardian Cloak | **Asgardian Thunder Bruiser** — `1.13x` frame, tall silver-winged helm, 6 Kirby chest discs & skyward-raised Uru hammer Mjolnir |
+| 24 | **Scarlet Witch** | Marvel | `1.70 m` | `0.95x` | Mystic Hex Float (`15px`) | **Waist-Flared Coat-Tails** | **Nexus Chaos Sorceress** — Backward-arched float, sharp M-horned crown, split crimson coat-tails & dual Chaos Hex mandalas |
+| 25 | **Iron Man** | Marvel | `1.91 m` | `1.03x` | Boot-Jet Hover (`13px`) | **None** (Dorsal Flaps) | **Bleeding Edge Flight Arsenal** — Forward jet-thruster lean, open dorsal air-brake wings, glowing Arc Reactor & Repulsor palm |
+| 26 | **Venom** | Marvel | `2.24 m` | `1.22x` | Deep Monster Hunch (`24px`) | **None** (3 Back Tendrils) | **1.22x Klyntar Symbiote Titan** — Ultra-wide `29°` predatory crouch, writhing dorsal tendrils, white spider & curling crimson tongue |
+| 27 | **Deathstroke** | DC | `1.93 m` | `1.04x` | Poised Assassin Counter | **None** (Back Arsenal) | **Promethium Terminator** — Split orange/navy mask + ribbons, twin diagonal back-slung staff barrels & raised Promethium Broadsword |
+| 28 | **Nightwing** | DC | `1.78 m` | `0.98x` | Twin-Baton Acrobat Guard | **None** | **Blüdhaven Dual-Escrima** — Extended forward & rear electric-cyan Escrima batons + continuous chest-to-wrist cyan bird stripe |
+| 29 | **Zatanna** | DC | `1.70 m` | `0.95x` | Theatrical Stage Lean | **Swallowtail Tuxedo** | **Homo Magi Headliner** — Tall cylinder Magician Top Hat, Victorian swallowtail tuxedo tails, fishnet legs & raised ivory-tipped wand |
+| 30 | **Shazam** | DC | `1.94 m` | `1.09x` | Wide Champion Brawler | **Waist-Length Half-Cape** | **Living Lightning Champion** — Grounded `1.09x` heroic brawler, oversized gold chest thunderbolt & short trimmed white half-cape |
+| 31 | **Black Adam** | DC | `1.93 m` | `1.08x` | Imperious Sky Float (`31px`) | **None** | **Kahndaq Lightning Tyrant** — Capeless high hover, backward-arched chest, arms folded in regal disdain & raised front knee |
+| 32 | **Sinestro** | DC | `1.98 m` | `1.03x` | Clicked-Heels Float (`24px`) | **None** | **Korugarian Fear Architect** — Slender vertical float, rear hand tucked behind back, notched Corps epaulets & Yellow Fear Buzzsaw |
 
 ---
 

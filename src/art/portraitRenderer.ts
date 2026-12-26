@@ -2876,6 +2876,1015 @@ function drawWave2SpecialPortraitBust(
   return false;
 }
 
+function drawWave3SpecialPortraitBust(
+  ctx: CanvasRenderingContext2D,
+  s: number,
+  fighter: FighterSpec,
+  inkW: number,
+): boolean {
+  const hr = s * 0.246;
+  const hx = 0;
+  const hy = -s * 0.085;
+
+  if (fighter.id === 'iron-man') {
+    // 1. Segmented Hot-Rod Crimson Shoulder Pauldrons, Dorsal Stabilizer Fin Tips & Blazing Arc Reactor!
+    for (const sgn of [-1, 1]) {
+      ctx.fillStyle = '#F0B829';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = inkW * 0.78;
+      ctx.beginPath();
+      ctx.moveTo(sgn * s * 0.22, s * 0.08);
+      ctx.lineTo(sgn * s * 0.48, -s * 0.14);
+      ctx.lineTo(sgn * s * 0.42, s * 0.14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    const chestG = ctx.createLinearGradient(-s * 0.5, s * 0.04, s * 0.5, s * 0.56);
+    chestG.addColorStop(0, fighter.palette[0].shadowHex);
+    chestG.addColorStop(0.5, fighter.palette[0].hex);
+    chestG.addColorStop(1, fighter.palette[0].highlightHex);
+    ctx.fillStyle = chestG;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = inkW;
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.54, s * 0.56);
+    ctx.quadraticCurveTo(-s * 0.48, s * 0.05, -s * 0.18, s * 0.04);
+    ctx.lineTo(s * 0.22, s * 0.04);
+    ctx.quadraticCurveTo(s * 0.48, s * 0.06, s * 0.54, s * 0.56);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Armor panel seam lines + glowing Hexagonal/Circular Arc Reactor
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.34, s * 0.12);
+    ctx.lineTo(-s * 0.12, s * 0.32);
+    ctx.moveTo(s * 0.36, s * 0.12);
+    ctx.lineTo(s * 0.16, s * 0.32);
+    ctx.stroke();
+
+    ctx.fillStyle = '#F0B829';
+    ctx.lineWidth = inkW * 0.8;
+    ctx.beginPath();
+    ctx.arc(s * 0.02, s * 0.35, s * 0.102, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = '#47F3FF';
+    ctx.lineWidth = 3.8;
+    ctx.beginPath();
+    ctx.arc(s * 0.02, s * 0.35, s * 0.068, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 2. Armored Crimson Neck Column + Chiseled Bleeding-Edge Helmet Shell!
+    ctx.fillStyle = fighter.palette[0].shadowHex;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = inkW * 0.82;
+    ctx.fillRect(-hr * 0.52, hy + hr * 0.62, hr * 1.04, s * 0.14);
+    ctx.strokeRect(-hr * 0.52, hy + hr * 0.62, hr * 1.04, s * 0.14);
+
+    const helmG = ctx.createLinearGradient(-hr, hy - hr, hr, hy + hr);
+    helmG.addColorStop(0, fighter.palette[0].shadowHex);
+    helmG.addColorStop(0.5, fighter.palette[0].hex);
+    helmG.addColorStop(0.85, fighter.palette[0].highlightHex);
+    helmG.addColorStop(1, fighter.palette[0].hex);
+    ctx.fillStyle = helmG;
+    ctx.lineWidth = inkW;
+    ctx.beginPath();
+    ctx.moveTo(-hr * 0.82, hy - hr * 0.32);
+    ctx.bezierCurveTo(-hr * 0.84, hy - hr * 1.24, hr * 0.84, hy - hr * 1.24, hr * 0.86, hy - hr * 0.32);
+    ctx.lineTo(hr * 0.8, hy + hr * 0.44);
+    ctx.lineTo(hr * 0.44, hy + hr * 0.98);
+    ctx.lineTo(-hr * 0.4, hy + hr * 0.98);
+    ctx.lineTo(-hr * 0.78, hy + hr * 0.44);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Specular metallic crown highlight
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.beginPath();
+    ctx.ellipse(-hr * 0.18, hy - hr * 0.84, hr * 0.34, hr * 0.11, -0.22, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 3. Sculpted Titanium-Gold Faceplate with Angular Brow Notch & Cheek Bevels!
+    const plateG = ctx.createLinearGradient(-hr * 0.65, hy - hr * 0.7, hr * 0.7, hy + hr * 0.9);
+    plateG.addColorStop(0, fighter.palette[1].shadowHex);
+    plateG.addColorStop(0.38, fighter.palette[1].hex);
+    plateG.addColorStop(0.68, '#FFF5C0');
+    plateG.addColorStop(1, fighter.palette[1].shadowHex);
+    ctx.fillStyle = plateG;
+    ctx.lineWidth = inkW * 0.82;
+    ctx.beginPath();
+    ctx.moveTo(-hr * 0.62, hy - hr * 0.66);
+    ctx.lineTo(-hr * 0.18, hy - hr * 0.66);
+    ctx.lineTo(hr * 0.02, hy - hr * 0.42);
+    ctx.lineTo(hr * 0.22, hy - hr * 0.66);
+    ctx.lineTo(hr * 0.66, hy - hr * 0.66);
+    ctx.lineTo(hr * 0.72, hy + hr * 0.24);
+    ctx.lineTo(hr * 0.42, hy + hr * 0.56);
+    ctx.lineTo(hr * 0.36, hy + hr * 0.88);
+    ctx.lineTo(-hr * 0.32, hy + hr * 0.88);
+    ctx.lineTo(-hr * 0.4, hy + hr * 0.56);
+    ctx.lineTo(-hr * 0.68, hy + hr * 0.24);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Angled Fierce Cyan-White Glowing Slit Optics & Recessed Jaw Grill Seam!
+    for (const [x0, x1, tilt] of [
+      [-hr * 0.52, -hr * 0.1, 0.12],
+      [hr * 0.14, hr * 0.56, -0.12],
+    ] as const) {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#00D8FF';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(x0, hy - hr * 0.2 - tilt * hr * 0.3);
+      ctx.lineTo(x1, hy - hr * 0.14 + tilt * hr * 0.3);
+      ctx.lineTo(x1 - hr * 0.04, hy - hr * 0.04 + tilt * hr * 0.3);
+      ctx.lineTo(x0 + hr * 0.04, hy - hr * 0.09 - tilt * hr * 0.3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-hr * 0.42, hy + hr * 0.54);
+    ctx.lineTo(-hr * 0.24, hy + hr * 0.48);
+    ctx.lineTo(hr * 0.28, hy + hr * 0.48);
+    ctx.lineTo(hr * 0.44, hy + hr * 0.54);
+    ctx.stroke();
+    return true;
+  }
+
+  if (fighter.id === 'venom') {
+    // 1. Writhing Dorsal Symbiote Tendrils & Colossal Glossy Obsidian Trapezius Wall!
+    for (const [tx, ty] of [
+      [-s * 0.48, -s * 0.34],
+      [s * 0.48, -s * 0.3],
+    ] as const) {
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = s * 0.05;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(tx * 0.5, s * 0.15);
+      ctx.quadraticCurveTo(tx * 1.15, ty * 0.3, tx, ty);
+      ctx.stroke();
+      ctx.strokeStyle = '#2B3D66';
+      ctx.lineWidth = s * 0.02;
+      ctx.stroke();
+    }
+
+    const vGrad = ctx.createLinearGradient(-s * 0.58, -s * 0.18, s * 0.58, s * 0.56);
+    vGrad.addColorStop(0, '#06080F');
+    vGrad.addColorStop(0.5, '#141A2B');
+    vGrad.addColorStop(0.85, '#334A7C');
+    vGrad.addColorStop(1, '#101524');
+    ctx.fillStyle = vGrad;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = inkW * 1.1;
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.6, s * 0.56);
+    ctx.quadraticCurveTo(-s * 0.56, -s * 0.05, -s * 0.24, -s * 0.14);
+    ctx.lineTo(s * 0.26, -s * 0.14);
+    ctx.quadraticCurveTo(s * 0.56, -s * 0.05, s * 0.6, s * 0.56);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Jagged Wrap-Around White Klyntar Spider Emblem
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.18);
+    ctx.lineTo(s * 0.055, s * 0.34);
+    ctx.lineTo(0, s * 0.52);
+    ctx.lineTo(-s * 0.055, s * 0.34);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 3.8;
+    for (const sgn of [-1, 1]) {
+      for (const [y0, y1] of [
+        [0.24, 0.17],
+        [0.33, 0.29],
+        [0.42, 0.44],
+      ] as const) {
+        ctx.beginPath();
+        ctx.moveTo(0, s * y0);
+        ctx.lineTo(sgn * s * 0.24, s * (y1 - 0.03));
+        ctx.lineTo(sgn * s * 0.42, s * y1);
+        ctx.stroke();
+      }
+    }
+
+    // 2. Sculpted Symbiote Monster Skull with Liquid Comic-Blue Specular Highlight
+    const vhr = s * 0.265;
+    ctx.fillStyle = vGrad;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = inkW;
+    ctx.beginPath();
+    ctx.moveTo(-vhr * 0.88, hy - vhr * 0.36);
+    ctx.bezierCurveTo(-vhr * 0.86, hy - vhr * 1.24, vhr * 0.86, hy - vhr * 1.24, vhr * 0.9, hy - vhr * 0.36);
+    ctx.lineTo(vhr * 0.96, hy + vhr * 0.44);
+    ctx.quadraticCurveTo(0, hy + vhr * 1.18, -vhr * 0.94, hy + vhr * 0.44);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#4A6BB0';
+    ctx.beginPath();
+    ctx.ellipse(-vhr * 0.24, hy - vhr * 0.82, vhr * 0.32, vhr * 0.1, -0.25, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Wicked McFarlane Jagged Wrap-Around White Eye Patches!
+    ctx.fillStyle = '#FFFFFF';
+    ctx.lineWidth = 1.8;
+    for (const sgn of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(sgn * vhr * 0.08, hy - vhr * 0.05);
+      ctx.quadraticCurveTo(sgn * vhr * 0.42, hy - vhr * 0.62, sgn * vhr * 0.84, hy - vhr * 0.52);
+      ctx.lineTo(sgn * vhr * 0.72, hy - vhr * 0.24);
+      ctx.lineTo(sgn * vhr * 0.82, hy - vhr * 0.12);
+      ctx.quadraticCurveTo(sgn * vhr * 0.54, hy + vhr * 0.08, sgn * vhr * 0.08, hy - vhr * 0.05);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Gaping Crimson Maw + Upper AND Lower Rows of Needle-Sharp White Fangs + Whipping Serpentine Tongue!
+    ctx.fillStyle = '#6E071A';
+    ctx.beginPath();
+    ctx.moveTo(-vhr * 0.72, hy + vhr * 0.18);
+    ctx.quadraticCurveTo(0, hy + vhr * 0.08, vhr * 0.74, hy + vhr * 0.18);
+    ctx.quadraticCurveTo(vhr * 0.64, hy + vhr * 0.84, 0, hy + vhr * 0.9);
+    ctx.quadraticCurveTo(-vhr * 0.64, hy + vhr * 0.84, -vhr * 0.72, hy + vhr * 0.18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#FFFFFF';
+    for (let f = -0.56; f <= 0.58; f += 0.19) {
+      ctx.beginPath();
+      ctx.moveTo(vhr * (f - 0.065), hy + vhr * 0.16);
+      ctx.lineTo(vhr * f, hy + vhr * 0.46);
+      ctx.lineTo(vhr * (f + 0.065), hy + vhr * 0.16);
+      ctx.moveTo(vhr * (f - 0.055), hy + vhr * 0.82);
+      ctx.lineTo(vhr * (f + 0.02), hy + vhr * 0.56);
+      ctx.lineTo(vhr * (f + 0.055), hy + vhr * 0.82);
+      ctx.fill();
+    }
+
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 7.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, hy + vhr * 0.56);
+    ctx.bezierCurveTo(vhr * 0.58, hy + vhr * 0.72, vhr * 0.34, hy + vhr * 1.35, vhr * 0.98, hy + vhr * 1.04);
+    ctx.stroke();
+    ctx.strokeStyle = '#FF3860';
+    ctx.lineWidth = 4.0;
+    ctx.stroke();
+    return true;
+  }
+
+  if (fighter.id === 'deathstroke') {
+    // 1. Back-Slung Promethium Broadsword Hilt & Bo-Staff + Streaming Tangerine Mask Ribbons!
+    ctx.fillStyle = '#F26B1D';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(hr * 0.65, hy - hr * 0.15);
+    ctx.quadraticCurveTo(s * 0.44, hy - hr * 0.35, s * 0.5, hy + hr * 0.15);
+    ctx.lineTo(s * 0.38, hy + hr * 0.32);
+    ctx.lineTo(hr * 0.6, hy + hr * 0.08);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.16, s * 0.22);
+    ctx.lineTo(-s * 0.42, -s * 0.42);
+    ctx.stroke();
+    ctx.strokeStyle = '#EFF5FC';
+    ctx.lineWidth = 4.2;
+    ctx.stroke();
+
+    // 2. Scaled Navy Hauberk, Segmented Tangerine Pauldrons & Diagonal Tactical Baldric!
+    ctx.fillStyle = '#18243B';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = inkW;
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.52, s * 0.56);
+    ctx.quadraticCurveTo(-s * 0.44, s * 0.08, -s * 0.16, s * 0.06);
+    ctx.lineTo(s * 0.18, s * 0.06);
+    ctx.quadraticCurveTo(s * 0.44, s * 0.08, s * 0.52, s * 0.56);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    for (const sgn of [-1, 1]) {
+      ctx.fillStyle = '#F26B1D';
+      ctx.beginPath();
+      ctx.ellipse(sgn * s * 0.36, s * 0.22, s * 0.14, s * 0.09, sgn * 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = '#F26B1D';
+    ctx.lineWidth = s * 0.05;
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.28, s * 0.1);
+    ctx.lineTo(s * 0.24, s * 0.54);
+    ctx.stroke();
+
+    // 3. Armored Neck + Chiseled Split Orange/Navy Terminator Mask!
+    ctx.fillStyle = '#0E1524';
+    ctx.fillRect(-hr * 0.48, hy + hr * 0.6, hr * 0.96, s * 0.14);
+    ctx.strokeRect(-hr * 0.48, hy + hr * 0.6, hr * 0.96, s * 0.14);
+
+    const traceSladeHead = () => {
+      ctx.beginPath();
+      ctx.moveTo(-hr * 0.8, hy - hr * 0.36);
+      ctx.bezierCurveTo(-hr * 0.82, hy - hr * 1.24, hr * 0.82, hy - hr * 1.24, hr * 0.84, hy - hr * 0.36);
+      ctx.lineTo(hr * 0.76, hy + hr * 0.42);
+      ctx.lineTo(hr * 0.04, hy + hr * 1.02);
+      ctx.lineTo(-hr * 0.74, hy + hr * 0.42);
+      ctx.closePath();
+    };
+
+    traceSladeHead();
+    ctx.fillStyle = '#11192B';
+    ctx.fill();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(-hr, hy - hr * 1.3, hr * 1.04, hr * 2.5);
+    ctx.clip();
+    const orG = ctx.createLinearGradient(-hr * 0.85, hy - hr, 0, hy + hr);
+    orG.addColorStop(0, '#B34306');
+    orG.addColorStop(0.55, '#F26B1D');
+    orG.addColorStop(1, '#FFA463');
+    traceSladeHead();
+    ctx.fillStyle = orG;
+    ctx.fill();
+    ctx.restore();
+
+    traceSladeHead();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = inkW;
+    ctx.stroke();
+
+    // Vertical Center Seam + Dark Ocular Brow Recess + Single Glowing Tactical White Right Eye!
+    ctx.beginPath();
+    ctx.moveTo(hr * 0.04, hy - hr * 1.04);
+    ctx.lineTo(hr * 0.04, hy + hr * 1.02);
+    ctx.stroke();
+
+    ctx.fillStyle = '#1A0B04';
+    ctx.beginPath();
+    ctx.moveTo(-hr * 0.64, hy - hr * 0.28);
+    ctx.lineTo(-hr * 0.08, hy - hr * 0.14);
+    ctx.lineTo(-hr * 0.12, hy + hr * 0.02);
+    ctx.lineTo(-hr * 0.6, hy - hr * 0.04);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-hr * 0.56, hy - hr * 0.2);
+    ctx.lineTo(-hr * 0.14, hy - hr * 0.11);
+    ctx.lineTo(-hr * 0.48, hy - hr * 0.05);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    return true;
+  }
+
+  if (
+    fighter.id === 'namor' ||
+    fighter.id === 'storm' ||
+    fighter.id === 'thor' ||
+    fighter.id === 'scarlet-witch' ||
+    fighter.id === 'nightwing' ||
+    fighter.id === 'zatanna' ||
+    fighter.id === 'shazam' ||
+    fighter.id === 'black-adam' ||
+    fighter.id === 'sinestro'
+  ) {
+    const isFemale =
+      fighter.id === 'storm' ||
+      fighter.id === 'scarlet-witch' ||
+      fighter.id === 'zatanna';
+
+    // 1. Background Hair Mane / Shoulder Cape / Weapon Framing (NEVER wrapping over Shazam's crown!)
+    if (fighter.id === 'namor') {
+      // Diagonal Golden 3-Pronged Sacred Neptune Spear behind Namor!
+      ctx.save();
+      ctx.translate(s * 0.26, s * 0.05);
+      ctx.rotate(0.32);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.36);
+      ctx.lineTo(0, s * 0.5);
+      ctx.moveTo(-s * 0.08, -s * 0.18);
+      ctx.lineTo(0, -s * 0.42);
+      ctx.lineTo(s * 0.08, -s * 0.18);
+      ctx.stroke();
+      ctx.strokeStyle = '#FFF099';
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+      ctx.restore();
+    } else if (
+      fighter.id === 'storm' ||
+      fighter.id === 'thor' ||
+      fighter.id === 'scarlet-witch' ||
+      fighter.id === 'zatanna'
+    ) {
+      // Voluminous Flowing Back Hair Waves (Silver Cloud / Asgardian Gold / Sokovian Auburn / Raven Black)
+      const backHairHex =
+        fighter.id === 'storm'
+          ? '#DCE6F7'
+          : fighter.id === 'thor'
+            ? '#F2BE24'
+            : fighter.id === 'scarlet-witch'
+              ? '#8C3222'
+              : '#101524';
+      const sheenHex =
+        fighter.id === 'storm'
+          ? '#FFFFFF'
+          : fighter.id === 'thor'
+            ? '#FFF5B0'
+            : fighter.id === 'scarlet-witch'
+              ? '#D9644A'
+              : '#274685';
+      ctx.fillStyle = backHairHex;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = inkW * 0.9;
+      ctx.beginPath();
+      ctx.moveTo(-hr * 0.85, hy - hr * 0.95);
+      ctx.bezierCurveTo(-hr * 1.65, hy - hr * 0.55, -hr * 1.5, hy + hr * 0.45, -hr * 1.72, hy + hr * 1.22);
+      ctx.lineTo(hr * 1.68, hy + hr * 1.22);
+      ctx.bezierCurveTo(hr * 1.48, hy + hr * 0.45, hr * 1.6, hy - hr * 0.55, hr * 0.85, hy - hr * 0.95);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = sheenHex;
+      for (const sgn of [-1, 1]) {
+        ctx.beginPath();
+        ctx.ellipse(sgn * hr * 1.22, hy + hr * 0.3, hr * 0.14, hr * 0.46, sgn * 0.16, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (fighter.id === 'shazam') {
+      // Shazam Shoulder-Level White & Gold Royal Half-Cape Mantle (strictly at shoulder level!)
+      ctx.fillStyle = '#F2F5FC';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = inkW;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.54, s * 0.56);
+      ctx.quadraticCurveTo(-s * 0.52, s * 0.04, -s * 0.2, s * 0.04);
+      ctx.lineTo(s * 0.22, s * 0.04);
+      ctx.quadraticCurveTo(s * 0.52, s * 0.04, s * 0.54, s * 0.56);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // 2. Sculpted Shoulders, Chest Costume & Signature Emblem!
+    const torsoGrad = ctx.createLinearGradient(-s * 0.46, s * 0.08, s * 0.46, s * 0.56);
+    if (fighter.id === 'namor') {
+      torsoGrad.addColorStop(0, fighter.anatomy.skinShadowHex);
+      torsoGrad.addColorStop(0.55, fighter.anatomy.skinHex);
+      torsoGrad.addColorStop(1, '#E0A175');
+    } else if (fighter.id === 'sinestro') {
+      torsoGrad.addColorStop(0, '#947000');
+      torsoGrad.addColorStop(0.5, '#F5C400');
+      torsoGrad.addColorStop(1, '#FFF08A');
+    } else {
+      torsoGrad.addColorStop(0, fighter.palette[0].shadowHex);
+      torsoGrad.addColorStop(0.55, fighter.palette[0].hex);
+      torsoGrad.addColorStop(1, fighter.palette[0].highlightHex);
+    }
+
+    ctx.fillStyle = torsoGrad;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = inkW;
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.48, s * 0.56);
+    ctx.quadraticCurveTo(-s * 0.4, s * 0.11, -s * 0.16, s * 0.09);
+    ctx.lineTo(s * 0.18, s * 0.09);
+    ctx.quadraticCurveTo(s * 0.4, s * 0.11, s * 0.48, s * 0.56);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    if (fighter.id === 'shazam' || fighter.id === 'black-adam') {
+      if (fighter.id === 'shazam') {
+        for (const ox of [-s * 0.18, s * 0.18]) {
+          ctx.fillStyle = '#FFD014';
+          ctx.beginPath();
+          ctx.arc(ox, s * 0.16, s * 0.045, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+      ctx.fillStyle = fighter.id === 'shazam' ? '#FFF275' : '#FFB800';
+      ctx.beginPath();
+      ctx.moveTo(s * 0.08, s * 0.18);
+      ctx.lineTo(-s * 0.08, s * 0.36);
+      ctx.lineTo(s * 0.03, s * 0.36);
+      ctx.lineTo(-s * 0.06, s * 0.54);
+      ctx.lineTo(s * 0.11, s * 0.33);
+      ctx.lineTo(0, s * 0.33);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (fighter.id === 'nightwing') {
+      ctx.fillStyle = '#00B8FF';
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.44, s * 0.2);
+      ctx.lineTo(-s * 0.06, s * 0.29);
+      ctx.lineTo(0, s * 0.21);
+      ctx.lineTo(s * 0.06, s * 0.29);
+      ctx.lineTo(s * 0.44, s * 0.2);
+      ctx.lineTo(s * 0.38, s * 0.33);
+      ctx.lineTo(0, s * 0.48);
+      ctx.lineTo(-s * 0.38, s * 0.33);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (fighter.id === 'namor') {
+      ctx.fillStyle = '#E6B422';
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.28, s * 0.11);
+      ctx.lineTo(s * 0.28, s * 0.11);
+      ctx.lineTo(0, s * 0.28);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#3FD9B3';
+      ctx.beginPath();
+      ctx.arc(0, s * 0.18, s * 0.042, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (fighter.id === 'storm') {
+      for (const ox of [-s * 0.2, s * 0.2]) {
+        ctx.fillStyle = '#E01E2B';
+        ctx.strokeStyle = '#F5C518';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(ox, s * 0.2, s * 0.048, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.strokeStyle = INK;
+    } else if (fighter.id === 'thor') {
+      ctx.fillStyle = '#EFF5FC';
+      for (const ox of [-s * 0.16, s * 0.16]) {
+        ctx.beginPath();
+        ctx.arc(ox, s * 0.32, s * 0.068, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    } else if (fighter.id === 'zatanna') {
+      ctx.fillStyle = '#F5F7FF';
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.15, s * 0.1);
+      ctx.lineTo(s * 0.15, s * 0.1);
+      ctx.lineTo(0, s * 0.52);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#E01E42';
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.16);
+      ctx.lineTo(-s * 0.1, s * 0.12);
+      ctx.lineTo(-s * 0.1, s * 0.2);
+      ctx.closePath();
+      ctx.moveTo(0, s * 0.16);
+      ctx.lineTo(s * 0.1, s * 0.12);
+      ctx.lineTo(s * 0.1, s * 0.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (fighter.id === 'sinestro') {
+      ctx.fillStyle = '#13151F';
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.15, s * 0.09);
+      ctx.lineTo(s * 0.15, s * 0.09);
+      ctx.lineTo(0, s * 0.54);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, s * 0.32, s * 0.082, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#FFE600';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(0, s * 0.32, s * 0.045, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = INK;
+    }
+
+    // 3. Sternocleidomastoid Neck Column + Chin Cast-Shadow!
+    const nw = hr * (isFemale ? 0.42 : 0.52);
+    ctx.fillStyle = fighter.anatomy.skinHex;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = inkW * 0.8;
+    ctx.beginPath();
+    ctx.moveTo(-nw, hy + hr * 0.52);
+    ctx.lineTo(-nw * 1.12, s * 0.14);
+    ctx.quadraticCurveTo(0, s * 0.2, nw * 1.12, s * 0.14);
+    ctx.lineTo(nw, hy + hr * 0.52);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = fighter.anatomy.skinShadowHex;
+    ctx.beginPath();
+    ctx.moveTo(-nw, hy + hr * 0.52);
+    ctx.lineTo(nw, hy + hr * 0.52);
+    ctx.quadraticCurveTo(0, hy + hr * 1.16, -nw * 1.05, s * 0.11);
+    ctx.closePath();
+    ctx.fill();
+
+    // Pointed Ears (Namor, Black Adam, Sinestro) or Sculpted Human Ears
+    ctx.fillStyle = fighter.anatomy.skinHex;
+    ctx.lineWidth = inkW * 0.72;
+    if (
+      fighter.id === 'namor' ||
+      fighter.id === 'black-adam' ||
+      fighter.id === 'sinestro'
+    ) {
+      for (const sgn of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(sgn * hr * 0.72, hy - hr * 0.12);
+        ctx.lineTo(sgn * hr * 1.16, hy - hr * 0.44);
+        ctx.lineTo(sgn * hr * 0.7, hy + hr * 0.2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    } else if (!isFemale) {
+      for (const sgn of [-1, 1]) {
+        ctx.beginPath();
+        ctx.ellipse(sgn * hr * 0.76, hy + hr * 0.04, hr * 0.13, hr * 0.24, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
+    // 4. Sculpted Angular 3/4 Comic Visage + Dramatic Cel-Shadow Plane!
+    const traceVisage = () => {
+      const crownH = fighter.id === 'sinestro' ? 1.32 : 1.18;
+      const jawW = isFemale ? 0.66 : fighter.id === 'sinestro' ? 0.64 : 0.74;
+      const chinW = isFemale ? 0.06 : fighter.id === 'sinestro' ? 0.08 : 0.24;
+      ctx.beginPath();
+      ctx.moveTo(-hr * 0.75, hy - hr * 0.44);
+      ctx.bezierCurveTo(-hr * 0.76, hy - hr * crownH, hr * 0.76, hy - hr * crownH, hr * 0.77, hy - hr * 0.44);
+      ctx.lineTo(hr * jawW, hy + hr * 0.42);
+      ctx.quadraticCurveTo(hr * (jawW * 0.65), hy + hr * 0.88, hr * chinW, hy + hr * 0.96);
+      ctx.lineTo(-hr * chinW, hy + hr * 0.96);
+      ctx.quadraticCurveTo(-hr * (jawW * 0.65), hy + hr * 0.88, -hr * jawW, hy + hr * 0.42);
+      ctx.closePath();
+    };
+
+    traceVisage();
+    ctx.fillStyle = fighter.anatomy.skinHex;
+    ctx.fill();
+
+    // Left-cheek & brow cel-shadow plane for instant 3D comic depth!
+    ctx.save();
+    traceVisage();
+    ctx.clip();
+    ctx.fillStyle = fighter.anatomy.skinShadowHex;
+    ctx.beginPath();
+    ctx.moveTo(-hr * 0.82, hy - hr * 1.2);
+    ctx.lineTo(-hr * 0.14, hy - hr * 0.34);
+    ctx.lineTo(-hr * 0.26, hy + hr * 0.25);
+    ctx.lineTo(-hr * 0.08, hy + hr * 1.0);
+    ctx.lineTo(-hr * 0.85, hy + hr * 1.0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    traceVisage();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = inkW * 0.9;
+    ctx.stroke();
+
+    // 5. Nightwing Winged Domino Mask / Expressive Brows, Eyes, Nose & Lips!
+    if (fighter.id === 'nightwing') {
+      ctx.fillStyle = '#0D1220';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-hr * 0.72, hy - hr * 0.34);
+      ctx.lineTo(0, hy - hr * 0.14);
+      ctx.lineTo(hr * 0.72, hy - hr * 0.34);
+      ctx.lineTo(hr * 0.6, hy + hr * 0.05);
+      ctx.lineTo(0, hy - hr * 0.02);
+      ctx.lineTo(-hr * 0.6, hy + hr * 0.05);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    const isGlowingEyes =
+      fighter.id === 'storm' ||
+      fighter.id === 'nightwing' ||
+      fighter.id === 'thor' ||
+      fighter.id === 'scarlet-witch' ||
+      fighter.id === 'shazam' ||
+      fighter.id === 'black-adam' ||
+      fighter.id === 'sinestro';
+
+    const irisHex =
+      fighter.id === 'storm' || fighter.id === 'nightwing'
+        ? '#FFFFFF'
+        : fighter.id === 'thor'
+          ? '#4DD8FF'
+          : fighter.id === 'scarlet-witch'
+            ? '#FF1744'
+            : fighter.id === 'zatanna'
+              ? '#2979FF'
+              : fighter.id === 'shazam'
+                ? '#FFF275'
+                : fighter.id === 'black-adam'
+                  ? '#FFB800'
+                  : fighter.id === 'sinestro'
+                    ? '#FFE600'
+                    : '#142238';
+
+    for (const [ex, dir] of [
+      [-hr * 0.3, -1],
+      [hr * 0.32, 1],
+    ] as const) {
+      // Expressive Angled Comic Eyebrows!
+      if (fighter.id !== 'nightwing') {
+        ctx.fillStyle = fighter.id === 'storm' ? '#FFFFFF' : fighter.id === 'thor' ? '#B57B0A' : '#0D1220';
+        ctx.beginPath();
+        ctx.moveTo(ex - dir * hr * 0.19, hy - hr * (fighter.id === 'namor' ? 0.34 : 0.24));
+        ctx.lineTo(ex + dir * hr * 0.19, hy - hr * 0.18);
+        ctx.lineTo(ex + dir * hr * 0.16, hy - hr * 0.13);
+        ctx.lineTo(ex - dir * hr * 0.17, hy - hr * (fighter.id === 'namor' ? 0.27 : 0.19));
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.fillStyle = isGlowingEyes ? irisHex : '#FFFFFF';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(ex, hy - hr * 0.1, hr * 0.165, hr * 0.072, -dir * 0.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      if (!isGlowingEyes) {
+        ctx.fillStyle = irisHex;
+        ctx.beginPath();
+        ctx.arc(ex + hr * 0.015, hy - hr * 0.1, hr * 0.056, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = INK;
+        ctx.beginPath();
+        ctx.arc(ex + hr * 0.018, hy - hr * 0.1, hr * 0.026, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(ex + hr * 0.038, hy - hr * 0.12, hr * 0.018, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Nose Bridge + Shadow Plane & Mouth / Crimson Lipstick / Sinestro Mustache
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(hr * 0.04, hy - hr * 0.08);
+    ctx.lineTo(hr * 0.11, hy + hr * 0.22);
+    ctx.lineTo(-hr * 0.02, hy + hr * 0.24);
+    ctx.stroke();
+
+    if (isFemale) {
+      ctx.fillStyle = fighter.id === 'storm' ? '#5C2C22' : '#C8233C';
+      ctx.beginPath();
+      ctx.moveTo(-hr * 0.22, hy + hr * 0.49);
+      ctx.quadraticCurveTo(hr * 0.02, hy + hr * 0.41, hr * 0.24, hy + hr * 0.49);
+      ctx.quadraticCurveTo(hr * 0.02, hy + hr * 0.62, -hr * 0.22, hy + hr * 0.49);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      if (fighter.id === 'nightwing' || fighter.id === 'shazam') {
+        // Confident heroic grin / smirk
+        ctx.moveTo(-hr * 0.24, hy + hr * 0.48);
+        ctx.quadraticCurveTo(hr * 0.04, hy + hr * 0.57, hr * 0.28, hy + hr * 0.44);
+      } else {
+        // Stern monarch / warrior scowl
+        ctx.moveTo(-hr * 0.24, hy + hr * 0.52);
+        ctx.quadraticCurveTo(0, hy + hr * 0.45, hr * 0.25, hy + hr * 0.52);
+      }
+      ctx.stroke();
+
+      if (fighter.id === 'sinestro') {
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-hr * 0.28, hy + hr * 0.39);
+        ctx.lineTo(0, hy + hr * 0.33);
+        ctx.lineTo(hr * 0.28, hy + hr * 0.39);
+        ctx.moveTo(0, hy + hr * 0.64);
+        ctx.lineTo(0, hy + hr * 0.84);
+        ctx.stroke();
+      }
+    }
+
+    // 6. Signature Crown Hair, Helmets, Tiara & Top Hat!
+    if (fighter.id === 'thor') {
+      const helmG = ctx.createLinearGradient(-hr * 0.8, hy - hr * 1.2, hr * 0.8, hy);
+      helmG.addColorStop(0, '#7F91AB');
+      helmG.addColorStop(0.5, '#FFFFFF');
+      helmG.addColorStop(1, '#9EB0C9');
+      ctx.fillStyle = helmG;
+      ctx.lineWidth = inkW * 0.85;
+      ctx.beginPath();
+      ctx.arc(hx, hy - hr * 0.28, hr * 0.8, Math.PI, Math.PI * 2);
+      ctx.lineTo(hr * 0.8, hy - hr * 0.22);
+      ctx.lineTo(hr * 0.12, hy - hr * 0.22);
+      ctx.lineTo(0, hy + hr * 0.04); // Norse nasal guard!
+      ctx.lineTo(-hr * 0.12, hy - hr * 0.22);
+      ctx.lineTo(-hr * 0.8, hy - hr * 0.22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      for (const sgn of [-1, 1]) {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.moveTo(sgn * hr * 0.74, hy - hr * 0.3);
+        ctx.lineTo(sgn * hr * 1.54, hy - hr * 1.32);
+        ctx.lineTo(sgn * hr * 0.94, hy - hr * 1.15);
+        ctx.lineTo(sgn * hr * 0.56, hy - hr * 0.58);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    } else if (fighter.id === 'scarlet-witch') {
+      // Auburn bangs + Sculpted Bevelled Scarlet M-Crown!
+      ctx.fillStyle = '#8C3222';
+      ctx.beginPath();
+      ctx.moveTo(-hr * 0.82, hy - hr * 0.22);
+      ctx.bezierCurveTo(-hr * 0.88, hy - hr * 1.44, hr * 0.88, hy - hr * 1.44, hr * 0.82, hy - hr * 0.22);
+      ctx.lineTo(hr * 0.44, hy - hr * 0.62);
+      ctx.lineTo(-hr * 0.44, hy - hr * 0.62);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#E01931';
+      ctx.lineWidth = inkW * 0.82;
+      ctx.beginPath();
+      ctx.moveTo(-hr * 0.58, hy + hr * 0.14);
+      ctx.lineTo(-hr * 0.52, hy - hr * 1.18);
+      ctx.lineTo(0, hy - hr * 0.56);
+      ctx.lineTo(hr * 0.52, hy - hr * 1.18);
+      ctx.lineTo(hr * 0.58, hy + hr * 0.14);
+      ctx.lineTo(hr * 0.4, hy - hr * 0.34);
+      ctx.lineTo(0, hy - hr * 0.24);
+      ctx.lineTo(-hr * 0.4, hy - hr * 0.34);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (fighter.id === 'zatanna') {
+      // Framing Raven Hair Locks + Glossy Stage Magician Top Hat with Satin Sheen!
+      ctx.fillStyle = '#101524';
+      ctx.beginPath();
+      ctx.moveTo(-hr * 0.8, hy - hr * 0.15);
+      ctx.bezierCurveTo(-hr * 0.85, hy - hr * 1.2, hr * 0.85, hy - hr * 1.2, hr * 0.8, hy - hr * 0.15);
+      ctx.lineTo(hr * 0.48, hy - hr * 0.56);
+      ctx.lineTo(-hr * 0.48, hy - hr * 0.56);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#171824';
+      ctx.lineWidth = inkW * 0.88;
+      ctx.beginPath();
+      ctx.ellipse(hx, hy - hr * 0.72, hr * 1.24, hr * 0.22, -0.05, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-hr * 0.74, hy - hr * 0.74);
+      ctx.lineTo(-hr * 0.85, hy - hr * 1.84);
+      ctx.lineTo(hr * 0.85, hy - hr * 1.84);
+      ctx.lineTo(hr * 0.74, hy - hr * 0.74);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#353852';
+      ctx.fillRect(-hr * 0.52, hy - hr * 1.78, hr * 0.22, hr * 0.72);
+      ctx.fillStyle = '#F5F7FF';
+      ctx.fillRect(-hr * 0.75, hy - hr * 1.02, hr * 1.5, hr * 0.22);
+      ctx.strokeRect(-hr * 0.75, hy - hr * 1.02, hr * 1.5, hr * 0.22);
+    } else if (fighter.id === 'storm') {
+      // Swept-Back Silver-White Cloud Crest + Golden-Ruby Tiara Headpiece!
+      ctx.fillStyle = '#FFFFFF';
+      ctx.lineWidth = inkW * 0.82;
+      ctx.beginPath();
+      ctx.moveTo(-hr * 0.8, hy - hr * 0.28);
+      ctx.bezierCurveTo(-hr * 0.92, hy - hr * 1.72, hr * 0.92, hy - hr * 1.72, hr * 0.8, hy - hr * 0.28);
+      ctx.lineTo(hr * 0.36, hy - hr * 0.62);
+      ctx.lineTo(-hr * 0.36, hy - hr * 0.62);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#F5C518';
+      ctx.beginPath();
+      ctx.moveTo(-hr * 0.62, hy - hr * 0.36);
+      ctx.lineTo(0, hy - hr * 0.82);
+      ctx.lineTo(hr * 0.62, hy - hr * 0.36);
+      ctx.lineTo(hr * 0.52, hy - hr * 0.24);
+      ctx.lineTo(0, hy - hr * 0.46);
+      ctx.lineTo(-hr * 0.52, hy - hr * 0.24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#E01E2B';
+      ctx.beginPath();
+      ctx.arc(0, hy - hr * 0.56, hr * 0.11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (fighter.id === 'nightwing') {
+      // Dynamic Tousled Flying-Graysons Blue-Black Hair Locks + Comic Blue Sheen!
+      ctx.fillStyle = '#0D1322';
+      ctx.lineWidth = inkW * 0.82;
+      ctx.beginPath();
+      ctx.moveTo(-hr * 0.84, hy - hr * 0.08);
+      ctx.lineTo(-hr * 0.96, hy - hr * 0.68);
+      ctx.bezierCurveTo(-hr * 0.78, hy - hr * 1.48, hr * 0.78, hy - hr * 1.48, hr * 0.94, hy - hr * 0.64);
+      ctx.lineTo(hr * 0.82, hy - hr * 0.08);
+      ctx.lineTo(hr * 0.48, hy - hr * 0.62);
+      ctx.lineTo(hr * 0.12, hy - hr * 0.38); // signature Grayson forelock!
+      ctx.lineTo(-hr * 0.08, hy - hr * 0.68);
+      ctx.lineTo(-hr * 0.52, hy - hr * 0.54);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#23529E';
+      ctx.beginPath();
+      ctx.ellipse(-hr * 0.18, hy - hr * 1.06, hr * 0.34, hr * 0.1, -0.18, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Namor, Shazam, Black Adam & Sinestro Sculpted Hair + Comic Blue Highlight!
+      const isSin = fighter.id === 'sinestro';
+      ctx.fillStyle = '#0C101C';
+      ctx.lineWidth = inkW * 0.82;
+      ctx.beginPath();
+      ctx.moveTo(-hr * 0.78, hy - hr * (isSin ? 0.42 : 0.24));
+      ctx.bezierCurveTo(
+        -hr * 0.86,
+        hy - hr * (isSin ? 1.52 : 1.36),
+        hr * 0.86,
+        hy - hr * (isSin ? 1.52 : 1.36),
+        hr * 0.78,
+        hy - hr * (isSin ? 0.42 : 0.24),
+      );
+      ctx.lineTo(hr * 0.42, hy - hr * (isSin ? 0.92 : 0.64));
+      ctx.lineTo(0, hy - hr * (isSin ? 0.68 : 0.38)); // sharp widow's peak / forelock!
+      ctx.lineTo(-hr * 0.42, hy - hr * (isSin ? 0.92 : 0.64));
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#274275';
+      ctx.beginPath();
+      ctx.ellipse(-hr * 0.16, hy - hr * (isSin ? 1.18 : 1.02), hr * 0.32, hr * 0.09, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    return true;
+  }
+
+  return false;
+}
+
 // ============================================================================
 // MODEL C PORTRAITS: SENTRY, SUPERMAN, SUPERGIRL, GREEN LANTERN & OPEN-FACE WAVE 2
 // ============================================================================
@@ -2928,6 +3937,10 @@ function drawRealisticPortraitBust(
     return;
   }
   if (drawWave2SpecialPortraitBust(ctx, s, fighter, inkW)) {
+    ctx.restore();
+    return;
+  }
+  if (drawWave3SpecialPortraitBust(ctx, s, fighter, inkW)) {
     ctx.restore();
     return;
   }

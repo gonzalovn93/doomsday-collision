@@ -861,6 +861,16 @@ export function MotionLab(): React.JSX.Element {
         p1Pose,
         'forehead-gem',
       );
+      const liveChestPt = computeFighterMuzzleAnchorScreen(
+        cfg.fighter,
+        p1GroundX,
+        groundY,
+        baseUnitPx,
+        1,
+        simClockSec,
+        p1Pose,
+        'chest',
+      );
       const liveHandPt = computeFighterMuzzleAnchorScreen(
         cfg.fighter,
         p1GroundX,
@@ -1170,6 +1180,7 @@ export function MotionLab(): React.JSX.Element {
           canvas.dataset.confirmedHits = String(sim.totalConfirmedHits);
           canvas.dataset.visorY = liveVisorPt.y.toFixed(1);
           canvas.dataset.foreheadGemY = liveForeheadGemPt.y.toFixed(1);
+          canvas.dataset.chestReactorY = liveChestPt.y.toFixed(1);
           canvas.dataset.frontHandX = liveHandPt.x.toFixed(1);
           canvas.dataset.frontHandY = liveHandPt.y.toFixed(1);
           if (latestProj) {
@@ -1205,7 +1216,7 @@ export function MotionLab(): React.JSX.Element {
 
   return (
     <div className="motion-lab-shell" data-testid="stage3-motion-lab">
-      {/* 1. 10-FIGHTER ROSTER BAR */}
+      {/* 1. 32-FIGHTER ROSTER BAR (8x4 SYMMETRICAL GRID) */}
       <section
         className="comic-panel motion-roster-strip"
         aria-label="Select Fighter Rig"

@@ -39,7 +39,12 @@ export type ProjectileVfxKind =
   | 'gamma-wave'
   | 'web-ball'
   | 'tidal-wave'
-  | 'golden-lasso';
+  | 'golden-lasso'
+  | 'mjolnir-throw'
+  | 'chaos-hex-orb'
+  | 'symbiote-fang'
+  | 'arcana-cards'
+  | 'fear-sawblade';
 
 export type ProjectileAnchorKind =
   | 'visor-eyes'
@@ -192,7 +197,6 @@ function resolveSpecialProjectile(
 ): ProjectileEmitSpec | undefined {
   const energyHex = fighter.palette[3].hex;
   const accentHex = fighter.palette[2].hex;
-  const primaryHex = fighter.palette[0].hex;
   const id = move.id;
   const isSuper = slot === 'super_lv3';
 
@@ -239,8 +243,8 @@ function resolveSpecialProjectile(
     };
   }
 
-  // 2. GAUNTLET, POWER-RING, BRACELETS & DUAL-HAND FULLSCREEN BEAMS
-  // (Doom, Green Lantern, Magneto, Supergirl, Wonder Woman Lv.3 Goddess of Truth)
+  // 2. GAUNTLET, POWER-RING, BRACELETS, CHEST-REACTOR & DUAL-HAND FULLSCREEN BEAMS
+  // (Doom, Green Lantern, Magneto, Supergirl, Wonder Woman, Storm, Thor, Scarlet Witch, Iron Man, Deathstroke, Zatanna, Shazam, Black Adam, Sinestro)
   if (
     id === 'doom-plasma-beam' ||
     id === 'doom-doombot-assist' ||
@@ -248,26 +252,48 @@ function resolveSpecialProjectile(
     id === 'gl-emerald-artillery' ||
     id === 'magneto-magnetic-tempest' ||
     id === 'supergirl-red-sun-breaker' ||
-    id === 'ww-goddess-of-truth'
+    id === 'ww-goddess-of-truth' ||
+    id === 'storm-hailstorm-tempest' ||
+    id === 'thor-godblast' ||
+    id === 'wanda-no-more-rivals' ||
+    id === 'ironman-unibeam' ||
+    id === 'ironman-proton-cannon' ||
+    id === 'deathstroke-terminator-protocol' ||
+    id === 'zatanna-showstopper-hex' ||
+    id === 'shazam-living-lightning' ||
+    id === 'black-adam-kahndaq-judgment' ||
+    id === 'sinestro-parallax-terror'
   ) {
+    const isChestBeam =
+      id === 'ironman-unibeam' ||
+      id === 'ironman-proton-cannon' ||
+      id === 'shazam-living-lightning';
     const useBothHands =
       id === 'doom-doomsday-rift' ||
       id === 'magneto-magnetic-tempest' ||
       id === 'supergirl-red-sun-breaker' ||
-      id === 'ww-goddess-of-truth';
+      id === 'ww-goddess-of-truth' ||
+      id === 'storm-hailstorm-tempest' ||
+      id === 'wanda-no-more-rivals' ||
+      id === 'black-adam-kahndaq-judgment';
     return {
       kind: 'beam',
-      anchor: useBothHands ? 'both-hands' : 'front-hand',
+      anchor: isChestBeam ? 'chest' : useBothHands ? 'both-hands' : 'front-hand',
       followAnchor: true,
       spawnFrame: startup,
-      originX: 0.03,
+      originX: isChestBeam ? 0 : 0.03,
       originY: 0,
       speedU: 0,
-      widthU: isSuper ? 2.44 : 1.95,
-      heightU: isSuper ? 0.38 : 0.15,
+      widthU: isSuper ? 2.52 : 1.96,
+      heightU: isSuper ? 0.42 : 0.16,
       durationFrames: Math.max(active + 6, isSuper ? 26 : 14),
       primaryHex: energyHex,
-      secondaryHex: id === 'doom-doomsday-rift' ? '#E8FFF2' : '#FFFFFF',
+      secondaryHex:
+        id === 'doom-doomsday-rift'
+          ? '#E8FFF2'
+          : id === 'wanda-no-more-rivals'
+            ? '#24030B'
+            : '#FFFFFF',
     };
   }
 
@@ -323,9 +349,14 @@ function resolveSpecialProjectile(
     };
   }
 
-  // 4. MAGNETO HAND-SPAWNED EM DISRUPTOR & HYPER GRAV ORBS
-  if (id === 'magneto-em-disruptor' || id === 'magneto-hyper-grav') {
+  // 4. MAGNETO & IRON MAN HAND-SPAWNED ORBS
+  if (
+    id === 'magneto-em-disruptor' ||
+    id === 'magneto-hyper-grav' ||
+    id === 'ironman-repulsor-spread'
+  ) {
     const isGrav = id === 'magneto-hyper-grav';
+    const isRepulsor = id === 'ironman-repulsor-spread';
     return {
       kind: 'magnetic-orb',
       anchor: 'front-hand',
@@ -333,12 +364,12 @@ function resolveSpecialProjectile(
       spawnFrame: startup,
       originX: 0.03,
       originY: 0,
-      speedU: isGrav ? 2.5 : 3.6,
+      speedU: isGrav ? 2.5 : isRepulsor ? 3.8 : 3.6,
       widthU: isGrav ? 0.34 : 0.3,
       heightU: isGrav ? 0.34 : 0.22,
       durationFrames: 34,
-      primaryHex: isGrav ? '#9A59D9' : '#E040FB',
-      secondaryHex: '#F0F6FF',
+      primaryHex: isRepulsor ? '#47F3FF' : isGrav ? '#9A59D9' : '#E040FB',
+      secondaryHex: '#FFFFFF',
     };
   }
 
@@ -360,29 +391,31 @@ function resolveSpecialProjectile(
     };
   }
 
-  // 6. SUPERMAN MOUTH-ANCHORED FROST BREATH
-  if (id === 'superman-frost-breath') {
+  // 6. SUPERMAN FROST BREATH & STORM ARCTIC HAIL SQUALL
+  if (id === 'superman-frost-breath' || id === 'storm-flash-freeze') {
+    const isStorm = id === 'storm-flash-freeze';
     return {
       kind: 'frost-cone',
-      anchor: 'mouth',
+      anchor: isStorm ? 'both-hands' : 'mouth',
       followAnchor: true,
       spawnFrame: startup,
       originX: 0.02,
       originY: 0,
       speedU: 0,
-      widthU: 0.88,
-      heightU: 0.32,
+      widthU: isStorm ? 1.08 : 0.88,
+      heightU: isStorm ? 0.42 : 0.32,
       durationFrames: 18,
-      primaryHex: '#7CEEFF',
+      primaryHex: isStorm ? '#5CEEFF' : '#7CEEFF',
       secondaryHex: '#FFFFFF',
     };
   }
 
-  // 7. BATMAN HAND-LAUNCHED BATARANGS, BATCLAW & LV.3 PROTOCOL
+  // 7. BATMAN BATARANGS & NIGHTWING ELECTRIC WING-DING
   if (
     id === 'batman-batarang-volley' ||
     id === 'batman-batclaw-snare' ||
-    id === 'batman-dark-knight-protocol'
+    id === 'batman-dark-knight-protocol' ||
+    id === 'nightwing-wing-ding'
   ) {
     return {
       kind: 'batarang',
@@ -391,16 +424,16 @@ function resolveSpecialProjectile(
       spawnFrame: startup,
       originX: 0.03,
       originY: 0,
-      speedU: isSuper ? 4.4 : 3.3,
+      speedU: isSuper ? 4.4 : id === 'nightwing-wing-ding' ? 3.8 : 3.3,
       widthU: isSuper ? 0.46 : 0.26,
       heightU: isSuper ? 0.28 : 0.15,
       durationFrames: 34,
-      primaryHex: accentHex,
+      primaryHex: id === 'nightwing-wing-ding' ? '#00B8FF' : accentHex,
       secondaryHex: energyHex,
     };
   }
 
-  // 8. GREEN LANTERN RING-TETHERED EMERALD HAMMER & RING TURRET
+  // 8. GREEN LANTERN CONSTRUCTS & DEATHSTROKE BALLISTIC TRACER
   if (id === 'gl-emerald-hammer') {
     return {
       kind: 'construct-hammer',
@@ -417,7 +450,8 @@ function resolveSpecialProjectile(
       secondaryHex: '#DCFFF0',
     };
   }
-  if (id === 'gl-ring-turret') {
+  if (id === 'gl-ring-turret' || id === 'deathstroke-quick-shot') {
+    const isTracer = id === 'deathstroke-quick-shot';
     return {
       kind: 'construct-turret',
       anchor: 'front-hand',
@@ -425,33 +459,36 @@ function resolveSpecialProjectile(
       spawnFrame: startup,
       originX: 0.03,
       originY: 0,
-      speedU: 3.4,
-      widthU: 0.32,
-      heightU: 0.16,
+      speedU: isTracer ? 4.2 : 3.4,
+      widthU: isTracer ? 0.36 : 0.32,
+      heightU: isTracer ? 0.12 : 0.16,
       durationFrames: 34,
-      primaryHex: '#24FF99',
+      primaryHex: isTracer ? '#FF8C1A' : '#24FF99',
       secondaryHex: '#FFFFFF',
     };
   }
 
-  // 9. THE FLASH HAND-SPAWNED LIGHTNING THROW & LV.3 INFINITE MASS PUNCH
+  // 9. LIGHTNING SPEARS (THE FLASH, SHAZAM, BLACK ADAM, NIGHTWING LV.3)
   if (
     id === 'flash-lightning-throw' ||
-    id === 'flash-infinite-mass-punch'
+    id === 'flash-infinite-mass-punch' ||
+    id === 'shazam-zeus-bolt' ||
+    id === 'black-adam-aton-bolt' ||
+    id === 'nightwing-escrima-storm'
   ) {
     return {
       kind: 'lightning-spear',
-      anchor: 'front-hand',
+      anchor: id === 'nightwing-escrima-storm' ? 'both-hands' : 'front-hand',
       followAnchor: false,
       spawnFrame: startup,
       originX: 0.04,
       originY: 0,
-      speedU: isSuper ? 4.8 : 3.8,
-      widthU: isSuper ? 0.62 : 0.4,
-      heightU: isSuper ? 0.28 : 0.16,
-      durationFrames: 30,
-      primaryHex: '#FFD014',
-      secondaryHex: primaryHex,
+      speedU: isSuper ? 4.8 : 3.9,
+      widthU: isSuper ? 0.72 : 0.44,
+      heightU: isSuper ? 0.32 : 0.18,
+      durationFrames: 32,
+      primaryHex: energyHex,
+      secondaryHex: '#FFFFFF',
     };
   }
 
@@ -520,11 +557,16 @@ function resolveSpecialProjectile(
     };
   }
 
-  // 13. AQUAMAN CRESTING TIDAL WAVE & WRATH OF THE SEVEN SEAS LV.3
+  // 13. AQUAMAN, NAMOR & STORM TIDAL / TYPHOON WAVES
   if (
     id === 'aquaman-tidal-wave' ||
-    id === 'aquaman-wrath-seven-seas'
+    id === 'aquaman-wrath-seven-seas' ||
+    id === 'namor-abyssal-torrent' ||
+    id === 'namor-imperius-deluge' ||
+    id === 'storm-whirlwind-gale'
   ) {
+    const isStormGale = id === 'storm-whirlwind-gale';
+    const isNamor = id.startsWith('namor-');
     return {
       kind: 'tidal-wave',
       anchor: 'front-hand',
@@ -532,17 +574,18 @@ function resolveSpecialProjectile(
       spawnFrame: startup,
       originX: 0.05,
       originY: -0.06,
-      speedU: isSuper ? 4.2 : 3.2,
-      widthU: isSuper ? 0.96 : 0.48,
-      heightU: isSuper ? 0.74 : 0.42,
+      speedU: isSuper ? 4.3 : 3.3,
+      widthU: isSuper ? 0.98 : isStormGale ? 0.46 : 0.48,
+      heightU: isSuper ? 0.76 : isStormGale ? 0.56 : 0.42,
       durationFrames: 36,
-      primaryHex: '#17D4FF',
-      secondaryHex: '#E0FAFF',
+      primaryHex: isStormGale ? '#5CEEFF' : isNamor ? '#00E5FF' : '#17D4FF',
+      secondaryHex: isStormGale ? '#FFFFFF' : isNamor ? '#3FD9B3' : '#E0FAFF',
     };
   }
 
-  // 14. WONDER WOMAN GOLDEN LASSO OF TRUTH SNARE
-  if (id === 'ww-lasso-of-truth') {
+  // 14. WONDER WOMAN LASSO & SINESTRO SHACKLES OF KORUGAR
+  if (id === 'ww-lasso-of-truth' || id === 'sinestro-yellow-shackle') {
+    const isSinestro = id === 'sinestro-yellow-shackle';
     return {
       kind: 'golden-lasso',
       anchor: 'front-hand',
@@ -554,8 +597,98 @@ function resolveSpecialProjectile(
       widthU: 1.42,
       heightU: 0.24,
       durationFrames: Math.max(active + 6, 16),
-      primaryHex: '#FFE047',
+      primaryHex: isSinestro ? '#FFE600' : '#FFE047',
       secondaryHex: '#FFFFFF',
+    };
+  }
+
+  // 15. THOR SPINNING MJOLNIR THROW
+  if (id === 'thor-mighty-spark') {
+    return {
+      kind: 'mjolnir-throw',
+      anchor: 'front-hand',
+      followAnchor: false,
+      spawnFrame: startup,
+      originX: 0.04,
+      originY: 0,
+      speedU: 3.7,
+      widthU: 0.4,
+      heightU: 0.3,
+      durationFrames: 34,
+      primaryHex: '#DCE6F5',
+      secondaryHex: '#4DD8FF',
+    };
+  }
+
+  // 16. SCARLET WITCH PROBABILITY CHAOS HEX ORB
+  if (id === 'wanda-hex-sphere') {
+    return {
+      kind: 'chaos-hex-orb',
+      anchor: 'front-hand',
+      followAnchor: false,
+      spawnFrame: startup,
+      originX: 0.03,
+      originY: 0,
+      speedU: 3.3,
+      widthU: 0.38,
+      heightU: 0.38,
+      durationFrames: 36,
+      primaryHex: '#FF1744',
+      secondaryHex: '#2E0D1C',
+    };
+  }
+
+  // 17. VENOM SYMBIOTE BIOMASS SNARE & LV.3 DEATH BITE TSUNAMI
+  if (id === 'venom-venom-web' || id === 'venom-death-bite') {
+    return {
+      kind: 'symbiote-fang',
+      anchor: 'front-hand',
+      followAnchor: false,
+      spawnFrame: startup,
+      originX: 0.04,
+      originY: isSuper ? -0.08 : 0,
+      speedU: isSuper ? 4.4 : 3.5,
+      widthU: isSuper ? 0.96 : 0.46,
+      heightU: isSuper ? 0.68 : 0.34,
+      durationFrames: 35,
+      primaryHex: '#141929',
+      secondaryHex: '#F2F6FF',
+    };
+  }
+
+  // 18. ZATANNA BACKWARD-SPELL ROYAL FLUSH ARCANA CARDS
+  if (id === 'zatanna-ecirp-sparks') {
+    return {
+      kind: 'arcana-cards',
+      anchor: 'front-hand',
+      followAnchor: false,
+      spawnFrame: startup,
+      originX: 0.04,
+      originY: 0,
+      speedU: 3.6,
+      widthU: 0.4,
+      heightU: 0.28,
+      durationFrames: 34,
+      primaryHex: '#D946EF',
+      secondaryHex: '#FFD43B',
+    };
+  }
+
+  // 19. SINESTRO QWARDIAN YELLOW FEAR BUZZSAW CONSTRUCT
+  if (id === 'sinestro-fear-saw') {
+    return {
+      kind: 'fear-sawblade',
+      anchor: 'front-hand',
+      followAnchor: false,
+      spawnFrame: startup,
+      originX: 0.04,
+      originY: 0,
+      speedU: 3.7,
+      widthU: 0.42,
+      heightU: 0.42,
+      durationFrames: 35,
+      primaryHex: '#FFE600',
+      secondaryHex: '#13151F',
     };
   }
 
@@ -575,6 +708,15 @@ function defaultOnomatopoeiaForFighter(
     if (fighter.id === 'hulk') return 'SMASH!!';
     if (fighter.id === 'spider-man') return 'THWIP!!';
     if (fighter.id === 'bane') return 'BREAK!!';
+    if (fighter.id === 'namor') return 'IMPERIUS!!';
+    if (fighter.id === 'storm' || fighter.id === 'thor') return 'THOOM!!';
+    if (fighter.id === 'scarlet-witch') return 'CHAOS!!';
+    if (fighter.id === 'iron-man') return 'PROTON!!';
+    if (fighter.id === 'venom') return 'CHOMP!!';
+    if (fighter.id === 'zatanna') return '!AAZAT!!';
+    if (fighter.id === 'shazam') return 'SHAZAM!!';
+    if (fighter.id === 'black-adam') return 'KAHNDAQ!!';
+    if (fighter.id === 'sinestro') return 'FEAR!!';
     return 'KRAKOOM!!';
   }
   if (fighter.id === 'nightcrawler') return 'BAMF!';
@@ -582,8 +724,17 @@ function defaultOnomatopoeiaForFighter(
   if (fighter.id === 'spider-man') return 'THWIP!';
   if (fighter.id === 'hulk' || fighter.id === 'doomsday') return 'SMASH!';
   if (fighter.id === 'bane') return 'CRACK!';
-  if (fighter.id === 'aquaman') return 'SPLASH!';
-  if (fighter.id === 'wonder-woman') return 'CLANG!';
+  if (fighter.id === 'aquaman' || fighter.id === 'namor') return 'SPLASH!';
+  if (fighter.id === 'wonder-woman' || fighter.id === 'deathstroke')
+    return 'CLANG!';
+  if (fighter.id === 'thor' || fighter.id === 'shazam' || fighter.id === 'black-adam')
+    return 'THOOM!';
+  if (fighter.id === 'storm' || fighter.id === 'nightwing') return 'ZAP!';
+  if (fighter.id === 'scarlet-witch') return 'HEX!';
+  if (fighter.id === 'zatanna') return '!FGAP';
+  if (fighter.id === 'iron-man') return 'PEW-ZAP!';
+  if (fighter.id === 'venom') return 'SNARL!';
+  if (fighter.id === 'sinestro') return 'BZZT!';
   if (fighter.id === 'vision' || fighter.id === 'martian-manhunter')
     return 'ZAP!';
   if (fighter.id === 'doom') return slot === 'light_attack' ? 'CLANK!' : 'DOOM!';
@@ -644,12 +795,21 @@ function buildMoveStateData(
     fighter.id === 'aquaman' ||
     fighter.id === 'wonder-woman' ||
     fighter.id === 'nightcrawler' ||
-    fighter.id === 'martian-manhunter';
+    fighter.id === 'martian-manhunter' ||
+    fighter.id === 'namor' ||
+    fighter.id === 'thor' ||
+    fighter.id === 'deathstroke' ||
+    fighter.id === 'nightwing' ||
+    fighter.id === 'zatanna' ||
+    fighter.id === 'sinestro';
   const hasClawOrTitanReach =
     fighter.id === 'wolverine' ||
     fighter.id === 'hulk' ||
     fighter.id === 'doomsday' ||
-    fighter.id === 'bane';
+    fighter.id === 'bane' ||
+    fighter.id === 'venom' ||
+    fighter.id === 'shazam' ||
+    fighter.id === 'black-adam';
 
   const hitboxes: NormalizedBox[] = [];
   if (isLight) {
